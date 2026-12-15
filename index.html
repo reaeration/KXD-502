@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#004098">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="먼지시료채취 (반자동식)">
-<title>먼지시료채취 (반자동식) - KXD-502 [Ver. 2-10]</title>
+<title>먼지시료채취 (반자동식) - KXD-502 [Ver. 2-12]</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
@@ -75,7 +75,7 @@
         <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
           <p class="text-[10px] text-blue-200 font-medium leading-tight truncate">KXD-502 전용</p>
           <button type="button" id="verHeaderBadge" onclick="openVersionModal()" class="px-1.5 py-0.5 rounded bg-sky-400/25 hover:bg-sky-400/40 border border-sky-300/50 text-amber-200 text-[9.5px] font-extrabold leading-none whitespace-nowrap shrink-0 flex items-center gap-0.5 shadow-sm cursor-pointer" title="버전 및 수정사항 이력 보기">
-            <span id="verHeaderText">Ver. 2-10</span>
+            <span id="verHeaderText">Ver. 2-12</span>
             <span class="text-[8.5px] opacity-90">ⓘ</span>
           </button>
         </div>
@@ -144,7 +144,7 @@
           <label class="text-xs font-bold text-slate-700 whitespace-nowrap">사업장명</label>
           <div class="flex items-center gap-1">
             <button type="button" onclick="saveStackTraversePreset()" class="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-extrabold whitespace-nowrap shadow-sm">💾 굴뚝·측정점 저장</button>
-            <button type="button" onclick="openStackDbModal()" class="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold whitespace-nowrap shadow-sm">📂 불러오기 <span id="stackDbCount1">(0)</span></button>
+            <button type="button" onclick="openStackDbModal()" class="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-extrabold whitespace-nowrap shadow-sm"><span id="stackDbBtnLabel1">☁️ 공용 불러오기</span> <span id="stackDbCount1">(0)</span></button>
           </div>
         </div>
         <input type="text" id="companyName" placeholder="예: 삼성전자(주) 평택사업장" oninput="updateStackTargetPreview(); onFieldChange();" class="inp-blue ctrl-h w-full px-2.5">
@@ -426,7 +426,7 @@
         </div>
         <div class="grid grid-cols-2 gap-1.5">
           <button type="button" onclick="saveStackTraversePreset()" class="py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold whitespace-nowrap shadow-sm">💾 사업장·측정점 저장</button>
-          <button type="button" onclick="openStackDbModal()" class="py-1.5 px-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold whitespace-nowrap shadow-sm">📂 저장 목록 불러오기 <span id="stackDbCount2">(0)</span></button>
+          <button type="button" onclick="openStackDbModal()" class="py-1.5 px-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold whitespace-nowrap shadow-sm"><span id="stackDbBtnLabel2">☁️ 공용 목록 불러오기</span> <span id="stackDbCount2">(0)</span></button>
         </div>
       </div>
 
@@ -1252,29 +1252,71 @@
   </div>
 </div>
 
-<!-- 사업장·굴뚝별 측정점 사전인자 불러오기/관리 모달 -->
-<div id="stackDbModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3.5">
-  <div class="bg-white rounded-2xl max-w-md w-full p-4 shadow-2xl space-y-3 max-h-[86vh] flex flex-col">
+<!-- 사업장·굴뚝별 측정점 사전인자 불러오기/관리 모달 (ktl-sharebase 기본 자동연결) -->
+<div id="stackDbModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3">
+  <div class="bg-white rounded-2xl max-w-md w-full p-3.5 shadow-2xl space-y-2.5 max-h-[90vh] flex flex-col">
     <div class="flex items-center justify-between border-b border-slate-100 pb-2 shrink-0">
       <div>
-        <h3 class="text-sm font-black text-slate-800">📂 사업장·굴뚝 측정점 정보 불러오기</h3>
-        <p class="text-[10.5px] text-slate-500 font-semibold">사업장명 · 굴뚝번호 · 측정점 사전인자 3종 (프로브 길이 제외)</p>
+        <h3 class="text-sm font-black text-slate-800">☁️ 사업장·굴뚝 측정점 공용 목록</h3>
+        <p class="text-[10px] text-slate-500 font-semibold">전원 실시간 공유 · 프로브 길이 및 장비/측정값은 개인 기기에만 유지</p>
       </div>
-      <button type="button" onclick="toggleModal('stackDbModal', false)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm flex items-center justify-center">✕</button>
+      <button type="button" onclick="closeStackDbModal()" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm flex items-center justify-center">✕</button>
     </div>
 
-    <!-- 현재 입력값 요약 및 즉시 저장 -->
-    <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-2 shrink-0">
-      <div class="min-w-0">
-        <div class="text-[10px] font-extrabold text-emerald-800">현재 앱에 기입된 정보</div>
-        <div id="modalCurStackSummary" class="text-xs font-black text-slate-800 truncate">미입력</div>
+    <!-- 팀 공용 클라우드(ktl-sharebase) 자동 연결 상태 바 -->
+    <div class="rounded-xl border border-slate-200 bg-slate-50 p-2 space-y-2 shrink-0">
+      <div class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+          <span id="cloudStatusText" class="text-[11px] font-extrabold text-emerald-800 truncate">팀 공용 DB 실시간 연결됨 (ktl-sharebase)</span>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" id="btnCloudRefresh" onclick="syncStackDbFromCloud(true)" class="px-2 py-1 rounded-md bg-blue-100 hover:bg-blue-200 text-blue-800 text-[10px] font-extrabold whitespace-nowrap">🔄 새로고침</button>
+          <button type="button" onclick="toggleCloudConfigPanel()" class="px-2 py-1 rounded-md bg-slate-200 hover:bg-slate-300 text-slate-700 text-[10px] font-extrabold whitespace-nowrap">⚙️ 연결정보</button>
+        </div>
       </div>
-      <button type="button" onclick="saveStackTraversePreset()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0 shadow-sm">💾 현재값 저장</button>
+
+      <!-- 고급 연결 정보 확인창 (기본 접힘 - 동료들은 건드릴 필요 없음) -->
+      <div id="cloudConfigPanel" class="hidden pt-2 border-t border-slate-200 space-y-2">
+        <div class="p-2 rounded-lg bg-blue-50 border border-blue-200 text-[10px] text-blue-900 font-semibold leading-relaxed">
+          ✓ 기본 공용 DB(<strong>ktl-sharebase</strong>)가 앱에 내장되어 있어 별도 설정 없이 모든 동료가 즉시 실시간 공유됩니다.
+        </div>
+        <div>
+          <label class="block text-[10px] font-extrabold text-slate-700 mb-0.5">연결된 Firebase Realtime DB 주소</label>
+          <input type="text" id="fbDbUrlInput" placeholder="https://ktl-sharebase-default-rtdb.asia-southeast1.firebasedatabase.app" class="inp-blue w-full px-2.5 py-1.5 text-[10.5px]">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-600 mb-0.5">공유 폴더(방) 경로</label>
+          <input type="text" id="fbRoomInput" value="ktl_kxd502_stacks" placeholder="ktl_kxd502_stacks" class="inp-blue w-full px-2 py-1 text-[10.5px]">
+        </div>
+
+        <div id="cloudConfigErrorBox" class="hidden p-2 rounded-lg bg-red-50 border border-red-300 text-[10px] font-bold text-red-800 leading-snug"></div>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" onclick="connectAndSyncFirebase()" class="py-1.5 px-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[10.5px] font-extrabold whitespace-nowrap shadow-sm">☁️ 주소 적용·동기화</button>
+          <button type="button" onclick="resetToDefaultFirebaseCloud()" class="py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-[10.5px] font-extrabold whitespace-nowrap shadow-sm">🔄 기본 DB로 복원</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 현재 입력값 요약, 등록자명(선택) 및 즉시 공용 저장 -->
+    <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2 shrink-0">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0 flex-1">
+          <div class="text-[10px] font-extrabold text-emerald-800">현재 앱에 기입된 사업장·측정점 정보</div>
+          <div id="modalCurStackSummary" class="text-xs font-black text-slate-800 truncate">미입력</div>
+        </div>
+        <button type="button" onclick="saveStackTraversePreset()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0 shadow-sm">💾 공용 저장</button>
+      </div>
+      <div class="flex items-center gap-1.5 pt-1.5 border-t border-emerald-200/70">
+        <label for="fbAuthorInput" class="text-[10px] font-extrabold text-emerald-900 whitespace-nowrap">등록자 표기(선택)</label>
+        <input type="text" id="fbAuthorInput" placeholder="이름 입력 시 목록에 함께 표시 (예: 이승원)" oninput="saveStackAuthorOnly()" class="bg-white border border-emerald-300 rounded-md px-2 py-1 text-[10.5px] font-bold text-slate-800 w-full focus:outline-none focus:border-emerald-600">
+      </div>
     </div>
 
     <!-- 검색창 -->
     <div class="shrink-0">
-      <input type="text" id="stackDbSearchInput" placeholder="🔍 사업장명 또는 굴뚝번호 검색..." oninput="renderStackDbList()" class="inp-blue w-full px-3 py-1.5 text-xs">
+      <input type="text" id="stackDbSearchInput" placeholder="🔍 사업장명, 굴뚝번호 또는 등록자 검색..." oninput="renderStackDbList()" class="inp-blue w-full px-3 py-1.5 text-xs">
     </div>
 
     <!-- 저장된 목록 -->
@@ -1282,9 +1324,9 @@
 
     <!-- 로컬 파일(.json) 백업 / 추가 불러오기 -->
     <div class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-1.5 shrink-0">
-      <button type="button" onclick="exportStackDbJson()" class="py-2 px-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[10.5px] font-extrabold whitespace-nowrap text-center">📥 목록 파일 저장 (.json)</button>
-      <label class="py-2 px-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[10.5px] font-extrabold whitespace-nowrap text-center cursor-pointer">
-        📤 목록 파일 불러오기
+      <button type="button" onclick="exportStackDbJson()" class="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-[10.5px] font-extrabold whitespace-nowrap text-center">📥 목록 백업 (.json)</button>
+      <label class="py-1.5 px-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[10.5px] font-extrabold whitespace-nowrap text-center cursor-pointer">
+        📤 목록 파일 병합
         <input type="file" id="stackDbFileInput" accept=".json" class="hidden" onchange="importStackDbJson(event)">
       </label>
     </div>
@@ -1306,7 +1348,7 @@
     <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between gap-2 shrink-0">
       <div>
         <div class="text-[10px] font-extrabold text-blue-700">현재 적용 중인 버전</div>
-        <div id="verModalCurrentTitle" class="text-sm font-black text-[#004098]">Ver. 2-10</div>
+        <div id="verModalCurrentTitle" class="text-sm font-black text-[#004098]">Ver. 2-12</div>
       </div>
       <div class="text-right">
         <div class="text-[10px] font-bold text-slate-500">최종 업데이트</div>
@@ -1332,10 +1374,35 @@
  * 추후 기능 수정 후 GitHub(index.html) 덮어쓰기 시 아래 APP_VERSION과 VERSION_HISTORY 최상단에
  * 새 항목만 추가하면 상단 배지, 브라우저 제목, 개정 이력 팝업, 내보내기 파일에 자동 반영됩니다.
  * ==================================================================================== */
-const APP_VERSION = 'Ver. 2-10';
+const APP_VERSION = 'Ver. 2-12';
 const APP_UPDATED_DATE = '2026. 12. 15.';
 
+/* [팀 공용 굴뚝·측정점 DB 기본 내장 완료 (ktl-sharebase)]
+ * 모든 동료가 별도 설정 없이 앱 접속 즉시 동일한 공용 측정점 DB에 실시간 자동 연결됩니다. */
+const DEFAULT_FIREBASE_DB_URL = 'https://ktl-sharebase-default-rtdb.asia-southeast1.firebasedatabase.app';
+const DEFAULT_FIREBASE_ROOM   = 'ktl_kxd502_stacks';
+
 const VERSION_HISTORY = [
+  {
+    ver: 'Ver. 2-12',
+    date: '2026. 12. 15.',
+    summary: '팀 공용 Firebase DB(ktl-sharebase) 기본 내장 및 무설정 실시간 스트림 동기화',
+    changes: [
+      '공용 DB 주소(ktl-sharebase, 싱가포르 리전)를 앱 내부에 기본 탑재하여 동료들이 별도 설정 없이 접속 즉시 공용 목록을 실시간 조회·저장하도록 구현',
+      '실시간 이벤트 스트림(SSE) 수신기를 추가하여 동료가 새 사업장·굴뚝을 저장·삭제하는 즉시 다른 사용자의 화면과 건수 배지에 자동 반영',
+      '공용 목록 창 내부에 간편 [등록자 표기(선택)] 입력란을 배치하고 실수로 연결이 끊기지 않도록 [기본 DB로 복원] 보호 기능 적용'
+    ]
+  },
+  {
+    ver: 'Ver. 2-11',
+    date: '2026. 12. 15.',
+    summary: '사업장·굴뚝·측정점 산정인자 동료 전원 실시간 공유(Firebase 공용 DB) 연동',
+    changes: [
+      'Firebase Realtime Database 연동으로 사업장명·굴뚝번호·측정점 산정인자 3종(프로브 길이 제외)을 동료 전원이 실시간 저장·조회·불러오기 가능하도록 구현',
+      '개인별 장비 기본값(STEP 1-2 ~ 1-4)·프로브 길이 및 현장 측정 Raw Data는 각 사용자의 기기 로컬에만 독립 유지되도록 데이터 분리',
+      '통신 음영 구역 현장 오프라인 임시저장 후 온라인 복귀 시 자동 업로드 및 [동료 자동연결 링크 복사] 원클릭 배포 기능 추가'
+    ]
+  },
   {
     ver: 'Ver. 2-10',
     date: '2026. 12. 15.',
@@ -1489,7 +1556,9 @@ REGION_RAW.forEach(line => {
 const KEY_PRESET   = 'ktl_kxd502_clean_v2_preset';
 const KEY_PROBE    = 'ktl_kxd502_clean_v2_probe';
 const KEY_STATE    = 'ktl_kxd502_clean_v2_state';
-const KEY_STACK_DB = 'ktl_kxd502_clean_v2_stack_db';
+const KEY_STACK_DB        = 'ktl_kxd502_clean_v2_stack_db';
+const KEY_STACK_CLOUD_CFG    = 'ktl_kxd502_clean_v2_stack_cloud_cfg';
+const KEY_STACK_CLOUD_SEEDED = 'ktl_kxd502_clean_v2_stack_seeded_v12';
 
 let state = {
   pitotRows: [
@@ -2409,7 +2478,92 @@ function saveProbeLength() {
   showToast(`프로브 길이 (${val} cm) 저장 완료`);
 }
 
-/* ==================== 7-B. 사업장·굴뚝별 측정점 사전인자(프로브 제외) 저장 / 불러오기 ==================== */
+/* ==================== 7-B. 사업장·굴뚝별 측정점 사전인자(프로브 제외) 팀 공용 실시간 동기화 (ktl-sharebase 내장) ==================== */
+let _stackCloudPollTimer = null;
+let _stackCloudSyncing = false;
+let _stackCloudState = 'connected'; // 'syncing' | 'connected' | 'error'
+let _stackCloudLastSyncStr = '';
+let _stackEventSource = null;
+let _stackSseDebounceTimer = null;
+let _stackSseInitialSkipped = false;
+
+function extractFirebaseDbUrl(rawInput) {
+  if (!rawInput || typeof rawInput !== 'string') return '';
+  const trimmed = rawInput.trim();
+  const match = trimmed.match(/https:\/\/[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.(?:firebaseio\.com|firebasedatabase\.app)/i);
+  return match ? match[0].replace(/\/+$/, '') : '';
+}
+
+function sanitizeFirebaseRoom(rawRoom) {
+  const cleaned = String(rawRoom || '').trim().replace(/[.$#[\]/\s\x00-\x1f\x7f]+/g, '_').replace(/^_+|_+$/g, '');
+  return cleaned || DEFAULT_FIREBASE_ROOM;
+}
+
+function getStackCloudConfig() {
+  let saved = {};
+  try {
+    const raw = localStorage.getItem(KEY_STACK_CLOUD_CFG);
+    if (raw) saved = JSON.parse(raw) || {};
+  } catch (e) {}
+  // 저장된 커스텀 URL이 비어있으면 항상 내장된 DEFAULT_FIREBASE_DB_URL(ktl-sharebase)을 자동 사용
+  const dbUrl = extractFirebaseDbUrl(saved.dbUrl) || extractFirebaseDbUrl(DEFAULT_FIREBASE_DB_URL);
+  const room = sanitizeFirebaseRoom(saved.room || DEFAULT_FIREBASE_ROOM);
+  const author = String(saved.author || '').trim();
+  return { dbUrl, room, author };
+}
+
+function setStackCloudConfig(cfg) {
+  try {
+    localStorage.setItem(KEY_STACK_CLOUD_CFG, JSON.stringify({
+      dbUrl: extractFirebaseDbUrl(cfg.dbUrl) || extractFirebaseDbUrl(DEFAULT_FIREBASE_DB_URL),
+      room: sanitizeFirebaseRoom(cfg.room || DEFAULT_FIREBASE_ROOM),
+      author: String(cfg.author || '').trim()
+    }));
+  } catch (e) {}
+}
+
+function saveStackAuthorOnly() {
+  const cur = getStackCloudConfig();
+  const authorInput = document.getElementById('fbAuthorInput');
+  if (authorInput) cur.author = authorInput.value.trim();
+  setStackCloudConfig(cur);
+}
+
+function checkUrlParamsForCloudConfig() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const dbParam = params.get('db');
+    const roomParam = params.get('room');
+    if (dbParam) {
+      const parsedUrl = extractFirebaseDbUrl(dbParam);
+      if (parsedUrl) {
+        const cur = getStackCloudConfig();
+        setStackCloudConfig({
+          dbUrl: parsedUrl,
+          room: roomParam ? sanitizeFirebaseRoom(roomParam) : cur.room,
+          author: cur.author
+        });
+        params.delete('db');
+        params.delete('room');
+        const rem = params.toString();
+        const cleanUrl = window.location.pathname + (rem ? `?${rem}` : '') + window.location.hash;
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+    }
+  } catch (e) {}
+}
+
+function makeStackRecordKey(comp, stack) {
+  return `${String(comp || '').trim().toLowerCase()}__${String(stack || '').trim().toLowerCase()}`;
+}
+
+function makeFirebaseSafeKey(logicalKey) {
+  return String(logicalKey || '').replace(/[%_.$#[\]/\s\x00-\x1f\x7f]/g, ch => {
+    if (ch === ' ') return '_';
+    return '_' + ch.charCodeAt(0).toString(16).toUpperCase() + '_';
+  });
+}
+
 function getStackDbRecords() {
   try {
     const raw = localStorage.getItem(KEY_STACK_DB);
@@ -2426,12 +2580,53 @@ function setStackDbRecords(records) {
   updateStackDbBadges();
 }
 
+function updateStackCloudStatusUI(errMsg) {
+  const cfg = getStackCloudConfig();
+  const dot = document.getElementById('cloudStatusDot');
+  const txt = document.getElementById('cloudStatusText');
+  const errBox = document.getElementById('cloudConfigErrorBox');
+  const lbl1 = document.getElementById('stackDbBtnLabel1');
+  const lbl2 = document.getElementById('stackDbBtnLabel2');
+
+  if (lbl1) lbl1.textContent = '☁️ 공용 불러오기';
+  if (lbl2) lbl2.textContent = '☁️ 공용 목록 불러오기';
+
+  if (errBox) {
+    if (errMsg) {
+      errBox.textContent = errMsg;
+      errBox.classList.remove('hidden');
+    } else {
+      errBox.textContent = '';
+      errBox.classList.add('hidden');
+    }
+  }
+
+  if (!dot || !txt) return;
+  const isDefaultDb = cfg.dbUrl.includes('ktl-sharebase');
+  const dbShortName = isDefaultDb ? 'ktl-sharebase' : cfg.room;
+
+  if (_stackCloudState === 'syncing') {
+    dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0';
+    txt.className = 'text-[11px] font-extrabold text-amber-800 truncate';
+    txt.textContent = `공용 DB 실시간 동기화 중... (${dbShortName})`;
+  } else if (_stackCloudState === 'error') {
+    dot.className = 'w-2 h-2 rounded-full bg-red-500 shrink-0';
+    txt.className = 'text-[11px] font-extrabold text-red-700 truncate';
+    txt.textContent = '오프라인/연결 대기 중 (저장 시 로컬 임시보관 후 자동 공유)';
+  } else {
+    dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+    txt.className = 'text-[11px] font-extrabold text-emerald-800 truncate';
+    txt.textContent = `팀 공용 DB 실시간 연결됨 (${dbShortName})${_stackCloudLastSyncStr ? ' · ' + _stackCloudLastSyncStr : ''}`;
+  }
+}
+
 function updateStackDbBadges() {
   const cnt = getStackDbRecords().length;
   const c1 = document.getElementById('stackDbCount1');
   const c2 = document.getElementById('stackDbCount2');
   if (c1) c1.textContent = `(${cnt})`;
   if (c2) c2.textContent = `(${cnt})`;
+  updateStackCloudStatusUI();
   updateStackTargetPreview();
 }
 
@@ -2450,15 +2645,206 @@ function updateStackTargetPreview() {
   }
 }
 
-function makeStackRecordKey(comp, stack) {
-  return `${comp.trim().toLowerCase()}__${stack.trim().toLowerCase()}`;
-}
-
 function escapeHtmlStr(s) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').split('"').join('&quot;');
 }
 
-function saveStackTraversePreset() {
+function toggleCloudConfigPanel(forceOpen) {
+  const panel = document.getElementById('cloudConfigPanel');
+  if (!panel) return;
+  const cfg = getStackCloudConfig();
+  const willShow = typeof forceOpen === 'boolean' ? forceOpen : panel.classList.contains('hidden');
+  if (willShow) {
+    const uInp = document.getElementById('fbDbUrlInput');
+    const rInp = document.getElementById('fbRoomInput');
+    if (uInp) uInp.value = cfg.dbUrl;
+    if (rInp) rInp.value = cfg.room;
+  }
+  panel.classList.toggle('hidden', !willShow);
+}
+
+async function fbRestRequest(url, method = 'GET', bodyObj = null, timeoutMs = 6500) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const opts = { method, signal: ctrl.signal, headers: {} };
+    if (bodyObj !== null) {
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(bodyObj);
+    }
+    const res = await fetch(url, opts);
+    if (res.status === 401 || res.status === 403) {
+      const err = new Error('PERMISSION_DENIED');
+      err.code = res.status;
+      throw err;
+    }
+    if (!res.ok) {
+      const err = new Error(`HTTP_${res.status}`);
+      err.code = res.status;
+      throw err;
+    }
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function normalizeStackRecordObj(raw) {
+  if (!raw || !raw.companyName || !raw.stackNo) return null;
+  if (!hasVal(raw.lenLaser) || !hasVal(raw.lenOuter) || !hasVal(raw.lenInner)) return null;
+  const comp = String(raw.companyName).trim();
+  const stack = String(raw.stackNo).trim();
+  const key = makeStackRecordKey(comp, stack);
+  return {
+    key,
+    fbKey: makeFirebaseSafeKey(key),
+    companyName: comp,
+    stackNo: stack,
+    lenLaser: Number(parseFloat(raw.lenLaser).toFixed(1)),
+    lenOuter: Number(parseFloat(raw.lenOuter).toFixed(1)),
+    lenInner: Number(parseFloat(raw.lenInner).toFixed(1)),
+    savedAt: raw.savedAt || todayStr(),
+    updatedAtMs: Number(raw.updatedAtMs) || 0,
+    savedBy: String(raw.savedBy || '').trim(),
+    pendingSync: !!raw.pendingSync
+  };
+}
+
+/* Firebase 실시간 이벤트 스트림(SSE) 연결:
+ * 동료가 저장/수정한 순간 서버에서 즉시 신호를 받아 대기 시간 없이 화면과 배지를 실시간 갱신 */
+function startStackRealtimeStream() {
+  if (typeof EventSource === 'undefined') return;
+  const cfg = getStackCloudConfig();
+  if (!cfg.dbUrl) return;
+
+  if (_stackEventSource) {
+    try { _stackEventSource.close(); } catch (e) {}
+    _stackEventSource = null;
+  }
+
+  try {
+    const streamUrl = `${cfg.dbUrl}/${encodeURIComponent(cfg.room)}/stacks.json`;
+    const es = new EventSource(streamUrl);
+    _stackSseInitialSkipped = false;
+
+    const onRemoteChange = () => {
+      // 최초 연결 직후 1회 이벤트는 부팅 시 초기 동기화와 중복되므로 건너뛰고 이후 실시간 변경분만 즉시 반영
+      if (!_stackSseInitialSkipped) {
+        _stackSseInitialSkipped = true;
+        return;
+      }
+      clearTimeout(_stackSseDebounceTimer);
+      _stackSseDebounceTimer = setTimeout(() => {
+        syncStackDbFromCloud(false);
+      }, 250);
+    };
+
+    es.addEventListener('put', onRemoteChange);
+    es.addEventListener('patch', onRemoteChange);
+    es.onerror = () => {
+      // 모바일 백그라운드 전환 등으로 스트림이 끊기면 브라우저 자동 재연결 및 폴백 동기화가 처리함
+    };
+    _stackEventSource = es;
+  } catch (e) {}
+}
+
+async function syncStackDbFromCloud(showFeedback = false, forceSeedLocal = false) {
+  const cfg = getStackCloudConfig();
+  if (!cfg.dbUrl || _stackCloudSyncing) return false;
+  _stackCloudSyncing = true;
+  _stackCloudState = 'syncing';
+  updateStackCloudStatusUI();
+
+  const baseEndpoint = `${cfg.dbUrl}/${encodeURIComponent(cfg.room)}/stacks`;
+  try {
+    let firstTimeSeed = forceSeedLocal;
+    try {
+      if (!localStorage.getItem(KEY_STACK_CLOUD_SEEDED)) firstTimeSeed = true;
+    } catch (e) {}
+
+    const localRecords = getStackDbRecords().map(normalizeStackRecordObj).filter(Boolean);
+    const toPush = localRecords.filter(r => firstTimeSeed || r.pendingSync);
+
+    if (toPush.length > 0) {
+      const patchPayload = {};
+      toPush.forEach(r => {
+        const cleanCopy = { ...r };
+        delete cleanCopy.pendingSync;
+        patchPayload[r.fbKey] = cleanCopy;
+      });
+      await fbRestRequest(`${baseEndpoint}.json`, 'PATCH', patchPayload, 7000);
+    }
+
+    try { localStorage.setItem(KEY_STACK_CLOUD_SEEDED, '1'); } catch (e) {}
+
+    const cloudData = await fbRestRequest(`${baseEndpoint}.json`, 'GET', null, 7000);
+    const mergedList = [];
+    if (cloudData && typeof cloudData === 'object') {
+      Object.values(cloudData).forEach(item => {
+        const norm = normalizeStackRecordObj(item);
+        if (norm) {
+          norm.pendingSync = false;
+          mergedList.push(norm);
+        }
+      });
+    }
+
+    mergedList.sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
+    const now = new Date();
+    _stackCloudLastSyncStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    _stackCloudState = 'connected';
+    setStackDbRecords(mergedList);
+    renderStackDbList();
+    updateStackCloudStatusUI('');
+    if (showFeedback) showToast(`☁️ 팀 공용 목록 최신 동기화 완료 (총 ${mergedList.length}건)`);
+    return true;
+  } catch (err) {
+    _stackCloudState = 'error';
+    let detailMsg = '⚠️ 클라우드 서버 통신 대기 중입니다. 인터넷 연결을 확인해 주세요.';
+    if (err && err.message === 'PERMISSION_DENIED') {
+      detailMsg = `⚠️ Firebase 권한 거부(401/403): Realtime Database [규칙] 탭에서 "${cfg.room}" 경로의 .read / .write 를 true 로 게시해 주세요.`;
+    }
+    updateStackCloudStatusUI(detailMsg);
+    if (showFeedback) showToast('공용 DB 통신 실패: 인터넷 연결 또는 규칙 설정을 확인해 주세요.');
+    return false;
+  } finally {
+    _stackCloudSyncing = false;
+  }
+}
+
+async function connectAndSyncFirebase() {
+  const rawUrl = document.getElementById('fbDbUrlInput')?.value || '';
+  const rawRoom = document.getElementById('fbRoomInput')?.value || '';
+  const rawAuthor = document.getElementById('fbAuthorInput')?.value || getStackCloudConfig().author;
+
+  const parsedUrl = extractFirebaseDbUrl(rawUrl);
+  if (!parsedUrl) {
+    updateStackCloudStatusUI('⚠️ 올바른 Firebase Realtime Database 주소(https://...firebasedatabase.app)를 입력해 주세요.');
+    return;
+  }
+  const cleanRoom = sanitizeFirebaseRoom(rawRoom);
+  document.getElementById('fbDbUrlInput').value = parsedUrl;
+  document.getElementById('fbRoomInput').value = cleanRoom;
+
+  setStackCloudConfig({ dbUrl: parsedUrl, room: cleanRoom, author: rawAuthor });
+  startStackRealtimeStream();
+  const ok = await syncStackDbFromCloud(true, true);
+  if (ok) toggleCloudConfigPanel(false);
+}
+
+async function resetToDefaultFirebaseCloud() {
+  const cur = getStackCloudConfig();
+  setStackCloudConfig({ dbUrl: DEFAULT_FIREBASE_DB_URL, room: DEFAULT_FIREBASE_ROOM, author: cur.author });
+  const uInp = document.getElementById('fbDbUrlInput');
+  const rInp = document.getElementById('fbRoomInput');
+  if (uInp) uInp.value = DEFAULT_FIREBASE_DB_URL;
+  if (rInp) rInp.value = DEFAULT_FIREBASE_ROOM;
+  startStackRealtimeStream();
+  const ok = await syncStackDbFromCloud(true, false);
+  if (ok) toggleCloudConfigPanel(false);
+}
+
+async function saveStackTraversePreset() {
   const compEl = document.getElementById('companyName');
   const stEl = document.getElementById('stackNo');
   const comp = (compEl.value || '').trim();
@@ -2469,7 +2855,7 @@ function saveStackTraversePreset() {
   }
 
   if (!comp || !stack) {
-    toggleModal('stackDbModal', false);
+    closeStackDbModal();
     goStep(1);
     goSubStep(1, 1);
     setTimeout(() => { (!comp ? compEl : stEl).focus(); }, 60);
@@ -2481,39 +2867,83 @@ function saveStackTraversePreset() {
   const outerVal = document.getElementById('lenOuter').value;
   const innerVal = document.getElementById('lenInner').value;
   if (!hasVal(laserVal) || !hasVal(outerVal) || !hasVal(innerVal)) {
-    toggleModal('stackDbModal', false);
+    closeStackDbModal();
     goStep(2);
     goSubStep(2, 1);
     showToast('STEP 2-1에서 측정점 사전인자 3종(레이저·외벽·내벽 길이)을 모두 입력해 주세요.');
     return;
   }
 
+  saveStackAuthorOnly();
+  const cfg = getStackCloudConfig();
+  const key = makeStackRecordKey(comp, stack);
+  const fbKey = makeFirebaseSafeKey(key);
   const rec = {
-    key: makeStackRecordKey(comp, stack),
+    key,
+    fbKey,
     companyName: comp,
     stackNo: stack,
     lenLaser: Number(parseFloat(laserVal).toFixed(1)),
     lenOuter: Number(parseFloat(outerVal).toFixed(1)),
     lenInner: Number(parseFloat(innerVal).toFixed(1)),
-    savedAt: todayStr()
+    savedAt: todayStr(),
+    updatedAtMs: Date.now(),
+    savedBy: cfg.author || '',
+    pendingSync: true
   };
 
   const list = getStackDbRecords();
   const existIdx = list.findIndex(r => r.key === rec.key);
   const isUpdate = existIdx >= 0;
   if (isUpdate) list.splice(existIdx, 1);
-  list.unshift(rec); // 최신 저장 항목을 최상단에 배치
+  list.unshift(rec);
   setStackDbRecords(list);
   renderStackDbList();
-  showToast(`${comp} (${stack}) 측정점 사전인자 ${isUpdate ? '업데이트' : '저장'} 완료`);
+
+  try {
+    const cloudPayload = { ...rec };
+    delete cloudPayload.pendingSync;
+    const putUrl = `${cfg.dbUrl}/${encodeURIComponent(cfg.room)}/stacks/${encodeURIComponent(fbKey)}.json`;
+    await fbRestRequest(putUrl, 'PUT', cloudPayload, 6500);
+    rec.pendingSync = false;
+    _stackCloudState = 'connected';
+    const now = new Date();
+    _stackCloudLastSyncStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    setStackDbRecords(list);
+    renderStackDbList();
+    showToast(`☁️ ${comp} (${stack}) 공용 DB 실시간 ${isUpdate ? '업데이트' : '저장'} 완료`);
+  } catch (err) {
+    _stackCloudState = 'error';
+    updateStackCloudStatusUI();
+    showToast('기기 임시저장 완료 (통신 복구 시 공용 DB에 자동 공유됩니다)');
+  }
 }
 
 function openStackDbModal() {
   updateStackTargetPreview();
+  const cfg = getStackCloudConfig();
+  const aInp = document.getElementById('fbAuthorInput');
+  if (aInp) aInp.value = cfg.author;
   const sInp = document.getElementById('stackDbSearchInput');
   if (sInp) sInp.value = '';
   renderStackDbList();
   toggleModal('stackDbModal', true);
+
+  syncStackDbFromCloud(false);
+  clearInterval(_stackCloudPollTimer);
+  _stackCloudPollTimer = setInterval(() => {
+    const modal = document.getElementById('stackDbModal');
+    if (!modal || modal.classList.contains('hidden')) {
+      clearInterval(_stackCloudPollTimer);
+      return;
+    }
+    syncStackDbFromCloud(false);
+  }, 8000);
+}
+
+function closeStackDbModal() {
+  clearInterval(_stackCloudPollTimer);
+  toggleModal('stackDbModal', false);
 }
 
 function renderStackDbList() {
@@ -2522,27 +2952,38 @@ function renderStackDbList() {
   const q = (document.getElementById('stackDbSearchInput')?.value || '').trim().toLowerCase();
   const all = getStackDbRecords();
   const filtered = q
-    ? all.filter(r => (r.companyName || '').toLowerCase().includes(q) || (r.stackNo || '').toLowerCase().includes(q))
+    ? all.filter(r =>
+        (r.companyName || '').toLowerCase().includes(q) ||
+        (r.stackNo || '').toLowerCase().includes(q) ||
+        (r.savedBy || '').toLowerCase().includes(q)
+      )
     : all;
 
   if (filtered.length === 0) {
-    wrap.innerHTML = `<div class="py-8 text-center text-xs font-bold text-slate-400">${all.length === 0 ? '저장된 사업장·굴뚝 정보가 없습니다.<br><span class="text-[10.5px] font-normal">사업장명, 굴뚝번호와 STEP 2-1 측정점 인자를 입력 후 저장해 주세요.</span>' : '검색 결과가 없습니다.'}</div>`;
+    wrap.innerHTML = `<div class="py-8 text-center text-xs font-bold text-slate-400">${all.length === 0 ? '공용 DB에 등록된 사업장·굴뚝 정보가 없습니다.<br><span class="text-[10.5px] font-normal">첫 사업장명·굴뚝번호와 STEP 2-1 측정점 인자를 입력 후 저장하면 모든 동료에게 실시간 공유됩니다.</span>' : '검색 결과가 없습니다.'}</div>`;
     return;
   }
 
   wrap.innerHTML = filtered.map(r => {
     const d_m = Math.max(0, (num(r.lenLaser) - num(r.lenInner)) / 100).toFixed(2);
     const encKey = encodeURIComponent(r.key);
+    const syncTag = r.pendingSync
+      ? '<span class="px-1 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-extrabold shrink-0">전송대기</span>'
+      : '<span class="px-1 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-extrabold shrink-0">공용</span>';
+    const metaInfo = [r.savedAt || '', r.savedBy ? `등록: ${escapeHtmlStr(r.savedBy)}` : ''].filter(Boolean).join(' · ');
+
     return `
       <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50/40 flex items-center justify-between gap-2">
         <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1">
+            ${syncTag}
             <span class="text-xs font-extrabold text-slate-800 truncate">${escapeHtmlStr(r.companyName)}</span>
             <span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-black whitespace-nowrap shrink-0">${escapeHtmlStr(r.stackNo)}</span>
           </div>
           <div class="text-[10.5px] font-semibold text-slate-600 mt-0.5 truncate">
             레이저 <strong>${Number(r.lenLaser).toFixed(1)}</strong> · 외벽 <strong>${Number(r.lenOuter).toFixed(1)}</strong> · 내벽 <strong>${Number(r.lenInner).toFixed(1)}</strong> cm <span class="text-red-700 font-bold">(내경 ${d_m}m)</span>
           </div>
+          ${metaInfo ? `<div class="text-[9.5px] text-slate-400 font-semibold mt-0.5 truncate">${metaInfo}</div>` : ''}
         </div>
         <div class="flex items-center gap-1 shrink-0">
           <button type="button" onclick="applyStackTraverseRecord('${encKey}')" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold whitespace-nowrap shadow-sm">불러오기</button>
@@ -2558,11 +2999,9 @@ function applyStackTraverseRecord(encodedKey) {
   const rec = getStackDbRecords().find(r => r.key === targetKey);
   if (!rec) return;
 
-  // STEP 1-1 사업장명, 굴뚝번호 반영
   document.getElementById('companyName').value = rec.companyName;
   document.getElementById('stackNo').value = rec.stackNo;
 
-  // STEP 2-1 프로브 길이를 제외한 측정점 사전인자 3종만 반영 (lenProbe는 현재 기기 설정값 유지)
   document.getElementById('lenLaser').value = Number(rec.lenLaser).toFixed(1);
   document.getElementById('lenOuter').value = Number(rec.lenOuter).toFixed(1);
   document.getElementById('lenInner').value = Number(rec.lenInner).toFixed(1);
@@ -2570,16 +3009,31 @@ function applyStackTraverseRecord(encodedKey) {
   updateStackTargetPreview();
   calcTraversePoints();
   saveSessionAuto();
-  toggleModal('stackDbModal', false);
-  showToast(`${rec.companyName} (${rec.stackNo}) 측정점 정보를 불러왔습니다.`);
+  closeStackDbModal();
+  showToast(`${rec.companyName} (${rec.stackNo}) 공용 측정점 정보를 불러왔습니다.`);
 }
 
-function deleteStackTraverseRecord(encodedKey) {
+async function deleteStackTraverseRecord(encodedKey) {
   const targetKey = decodeURIComponent(encodedKey);
+  const targetRec = getStackDbRecords().find(r => r.key === targetKey);
+  if (!targetRec) return;
+
+  if (!window.confirm(`[${targetRec.companyName} · ${targetRec.stackNo}]\n이 항목을 팀 공용 목록에서 삭제하시겠습니까?`)) return;
+
   const list = getStackDbRecords().filter(r => r.key !== targetKey);
   setStackDbRecords(list);
   renderStackDbList();
-  showToast('저장된 굴뚝 항목을 삭제했습니다.');
+
+  const cfg = getStackCloudConfig();
+  try {
+    const fbKey = targetRec.fbKey || makeFirebaseSafeKey(targetKey);
+    const delUrl = `${cfg.dbUrl}/${encodeURIComponent(cfg.room)}/stacks/${encodeURIComponent(fbKey)}.json`;
+    await fbRestRequest(delUrl, 'DELETE', null, 6000);
+    showToast('☁️ 팀 공용 목록에서 항목을 삭제했습니다.');
+  } catch (err) {
+    showToast('공용 DB 삭제 통신 실패: 온라인 상태에서 다시 시도해 주세요.');
+    syncStackDbFromCloud(false);
+  }
 }
 
 function exportStackDbJson() {
@@ -2591,7 +3045,7 @@ function exportStackDbJson() {
   const payload = { type: 'ktl_stack_traverse_db', exportedAt: todayStr(), records: list };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   triggerDownload(blob, `KXD502_사업장굴뚝_측정점목록_${todayStr().replace(/-/g, '')}.json`);
-  showToast(`저장된 사업장·굴뚝 목록(${list.length}건) 파일 내보내기 완료`);
+  showToast(`공용 사업장·굴뚝 목록(${list.length}건) 백업 파일 다운로드 완료`);
 }
 
 function mergeImportedStackRecords(incoming) {
@@ -2600,22 +3054,18 @@ function mergeImportedStackRecords(incoming) {
   getStackDbRecords().forEach(r => { if (r && r.key) map.set(r.key, r); });
   let count = 0;
   incoming.forEach(item => {
-    if (!item || !item.companyName || !item.stackNo) return;
-    if (!hasVal(item.lenLaser) || !hasVal(item.lenOuter) || !hasVal(item.lenInner)) return;
-    const key = makeStackRecordKey(item.companyName, item.stackNo);
-    map.set(key, {
-      key,
-      companyName: String(item.companyName).trim(),
-      stackNo: String(item.stackNo).trim(),
-      lenLaser: Number(parseFloat(item.lenLaser).toFixed(1)),
-      lenOuter: Number(parseFloat(item.lenOuter).toFixed(1)),
-      lenInner: Number(parseFloat(item.lenInner).toFixed(1)),
-      savedAt: item.savedAt || todayStr()
-    });
+    const norm = normalizeStackRecordObj(item);
+    if (!norm) return;
+    norm.updatedAtMs = norm.updatedAtMs || Date.now();
+    norm.pendingSync = true;
+    map.set(norm.key, norm);
     count++;
   });
   setStackDbRecords(Array.from(map.values()));
   renderStackDbList();
+  if (count > 0) {
+    syncStackDbFromCloud(true);
+  }
   return count;
 }
 
@@ -2628,7 +3078,7 @@ function importStackDbJson(ev) {
       const parsed = JSON.parse(e.target.result);
       const arr = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.records) ? parsed.records : []);
       const added = mergeImportedStackRecords(arr);
-      if (added > 0) showToast(`사업장·굴뚝 측정점 목록 ${added}건을 불러왔습니다.`);
+      if (added > 0) showToast(`사업장·굴뚝 측정점 목록 ${added}건을 공용 DB에 병합했습니다.`);
       else showToast('유효한 사업장·굴뚝 측정점 목록 데이터가 없습니다.');
     } catch (err) {
       showToast('올바른 JSON 파일이 아닙니다.');
@@ -2637,6 +3087,17 @@ function importStackDbJson(ev) {
   r.readAsText(f);
   ev.target.value = '';
 }
+
+window.addEventListener('online', () => {
+  syncStackDbFromCloud(false);
+  startStackRealtimeStream();
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    syncStackDbFromCloud(false);
+  }
+});
 
 /* ==================== 8. STEP 3 EMA-100.CSV 수분량 파서 ==================== */
 function setMoistMode(mode) {
@@ -3698,8 +4159,11 @@ window.addEventListener('DOMContentLoaded', () => {
   syncPrePaBoxStyle();
   renderPitotTable();
   renderNozzleGrid();
+  checkUrlParamsForCloudConfig();
   updateCalBadges();
   updateStackDbBadges();
+  syncStackDbFromCloud(false);
+  startStackRealtimeStream();
   document.getElementById('finalXwDisplay').textContent = `${state.xw.toFixed(2)} %`;
   calcTraversePoints();
   recalcAll();
