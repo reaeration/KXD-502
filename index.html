@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#004098">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="먼지시료채취 (반자동식)">
-<title>먼지시료채취 (반자동식) - KXD-502 [Ver. 2-14]</title>
+<title>먼지시료채취 (반자동식) - KXD-502 [Ver. 2-15]</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -76,7 +76,7 @@
         <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
           <p class="text-[10px] text-blue-200 font-medium leading-tight truncate">KXD-502 전용</p>
           <button type="button" id="verHeaderBadge" onclick="openVersionModal()" class="px-1.5 py-0.5 rounded bg-sky-400/25 hover:bg-sky-400/40 border border-sky-300/50 text-amber-200 text-[9.5px] font-extrabold leading-none whitespace-nowrap shrink-0 flex items-center gap-0.5 shadow-sm cursor-pointer" title="버전 및 수정사항 이력 보기">
-            <span id="verHeaderText">Ver. 2-14</span>
+            <span id="verHeaderText">Ver. 2-15</span>
             <span class="text-[8.5px] opacity-90">ⓘ</span>
           </button>
         </div>
@@ -1363,7 +1363,7 @@
     <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between gap-2 shrink-0">
       <div>
         <div class="text-[10px] font-extrabold text-blue-700">현재 적용 중인 버전</div>
-        <div id="verModalCurrentTitle" class="text-sm font-black text-[#004098]">Ver. 2-14</div>
+        <div id="verModalCurrentTitle" class="text-sm font-black text-[#004098]">Ver. 2-15</div>
       </div>
       <div class="text-right">
         <div class="text-[10px] font-bold text-slate-500">최종 업데이트</div>
@@ -1389,7 +1389,7 @@
  * 추후 기능 수정 후 GitHub(index.html) 덮어쓰기 시 아래 APP_VERSION과 VERSION_HISTORY 최상단에
  * 새 항목만 추가하면 상단 배지, 브라우저 제목, 개정 이력 팝업, 내보내기 파일에 자동 반영됩니다.
  * ==================================================================================== */
-const APP_VERSION = 'Ver. 2-14';
+const APP_VERSION = 'Ver. 2-15';
 const APP_UPDATED_DATE = '2026. 12. 17.';
 
 /* [팀 공용 굴뚝·측정점 DB 기본 내장 완료 (ktl-sharebase)]
@@ -1398,6 +1398,18 @@ const DEFAULT_FIREBASE_DB_URL = 'https://ktl-sharebase-default-rtdb.asia-southea
 const DEFAULT_FIREBASE_ROOM   = 'ktl_kxd502_stacks';
 
 const VERSION_HISTORY = [
+  {
+    ver: 'Ver. 2-15',
+    date: '2026. 12. 17.',
+    summary: '엑셀 내보내기 서식·수분량 수식·단면도 이미지(J7:O14)·1페이지 미리보기 고도화 및 단면도 r1~r5 우측하단 표기',
+    changes: [
+      'STEP 2-2 굴뚝 단면도의 측정점(r1~r5) 라벨 텍스트 위치를 빨간 점의 우측 아래로 변경하고 흰색 외곽선 가독성 보강',
+      '엑셀 기록지 탭 [※ 비고 : 1. 2. 3.] 전 구간(A27:C30) 폰트 크기를 9pt(휴먼명조)로 일괄 내보내기 적용',
+      'STEP 3 수분량을 파일(CSV) 첨부로 산정한 경우 사전조사!U11에 =AVERAGE(R6:R10) 수식이, 직접 입력한 경우 입력 수치가 기입되도록 분기 처리',
+      '기존 매크로 도형(SecFig) 및 자동갱신 매크로를 제거하고 J7:O14 테두리 영역 안에 앱 STEP 2-2와 동일한 고해상도 굴뚝 단면도 이미지를 정밀 삽입',
+      '사전조사 탭 및 RAW DATA 탭의 기본 보기를 [페이지 나누기 미리 보기]로 설정하고 모든 셀이 1페이지(가로 1 × 세로 1)에 출력되도록 인쇄영역·용지맞춤 적용'
+    ]
+  },
   {
     ver: 'Ver. 2-14',
     date: '2026. 12. 17.',
@@ -2496,6 +2508,7 @@ function calcTraversePoints() {
     </tr>
   `).join('');
 
+  state.traverse = { D_cm, R_cm, D_m, area_m2, wall_cm, isSmall, pts };
   drawStackSvg(pts, R_cm, isSmall);
   saveSessionAuto();
 }
@@ -2505,6 +2518,8 @@ function drawStackSvg(pts, R_cm, isSmall) {
   const cx = 152, cy = 88, rPx = 64;
   let circles = '';
   let dots = '';
+  let labels = '';
+  const dense = pts.length >= 4;
   pts.forEach((p, idx) => {
     const ratio = R_cm > 0 ? (p.r_cm / R_cm) : 0;
     const rad = ratio * rPx;
@@ -2512,10 +2527,12 @@ function drawStackSvg(pts, R_cm, isSmall) {
       circles += `<circle cx="${cx}" cy="${cy}" r="${rad.toFixed(1)}" fill="none" stroke="#94a3b8" stroke-dasharray="3 3" stroke-width="1"/>`;
     }
     const dotX = cx - rad; // 플랜지(좌측)에서 삽입되는 반경 상 측정점 표시
-    dots += `
-      <circle cx="${dotX.toFixed(1)}" cy="${cy}" r="4.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
-      <text x="${dotX.toFixed(1)}" y="${cy - 8 - (idx % 2) * 8}" text-anchor="middle" font-size="10" font-weight="800" fill="#991b1b">${p.label}</text>
-    `;
+    // r1~r5 텍스트를 찍힌 점의 우측 아래에 배치 (4~5점 밀집 시에도 모두 우측 아래 영역 내에서 겹침 방지)
+    const lblX = dotX + (dense ? 2.2 : 3.0);
+    const lblY = cy + (dense ? (11.5 + (idx % 2) * 8.5) : 12.5);
+    const fSize = dense ? 9.2 : 10;
+    dots += `<circle cx="${dotX.toFixed(1)}" cy="${cy}" r="4.2" fill="#dc2626" stroke="#ffffff" stroke-width="1.4"/>`;
+    labels += `<text x="${lblX.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="start" font-size="${fSize}" font-weight="800" fill="#991b1b" style="paint-order:stroke;stroke:#ffffff;stroke-width:2.6px;stroke-linejoin:round;">${p.label}</text>`;
   });
   svg.innerHTML = `
     <!-- 플랜지 노즐부 (굴뚝 외벽 원과 빈틈 없이 밀착 연결) -->
@@ -2530,8 +2547,149 @@ function drawStackSvg(pts, R_cm, isSmall) {
     <line x1="${cx}" y1="${cy - rPx}" x2="${cx}" y2="${cy + rPx}" stroke="#cbd5e1" stroke-width="1"/>
     ${circles}
     ${dots}
+    ${labels}
     <text x="${cx}" y="${cy + rPx + 22}" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">${isSmall ? '중심 대표점 (r1 = 0)' : '플랜지 → 중심 방향 등면적 측정점'}</text>
   `;
+}
+
+/* 엑셀 기록지 J7:O14 테두리 영역(280×266px 비율)에 딱 맞는 STEP 2-2 동일 굴뚝 단면도 PNG 바이너리 생성 */
+function generateStackSectionPngBytes() {
+  if (!state.traverse) calcTraversePoints();
+  const tr = state.traverse || { R_cm: 75, isSmall: false, pts: [] };
+  const W = 560, H = 532; // J7:O14(280:266) 정밀 비율 2배수 고해상도
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // 배경 흰색
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  const cx = 318, cy = 246;
+  const rInner = 148;
+  const rOuter = 171;
+  const fontStack = '"Malgun Gothic", "Pretendard", -apple-system, sans-serif';
+
+  // 1) 좌측 플랜지 노즐부 (굴뚝 외벽 원과 빈틈 없이 밀착)
+  const flgX = 44;
+  const flgH = 48;
+  const flgW = (cx - rOuter) + 18 - flgX;
+  ctx.fillStyle = '#cbd5e1';
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 3.2;
+  ctx.beginPath();
+  ctx.rect(flgX, cy - flgH / 2, flgW, flgH);
+  ctx.fill();
+  ctx.stroke();
+
+  // 플랜지 끝단 수직 플레이트
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 8.5;
+  ctx.lineCap = 'butt';
+  ctx.beginPath();
+  ctx.moveTo(flgX, cy - flgH / 2 - 18);
+  ctx.lineTo(flgX, cy + flgH / 2 + 18);
+  ctx.stroke();
+
+  // "플랜지" 텍스트
+  ctx.fillStyle = '#334155';
+  ctx.font = `700 20px ${fontStack}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'bottom';
+  ctx.fillText('플랜지', flgX - 2, cy - flgH / 2 - 24);
+
+  // 2) 굴뚝 외벽 & 내벽 원
+  ctx.fillStyle = '#e2e8f0';
+  ctx.strokeStyle = '#64748b';
+  ctx.lineWidth = 3.2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, rOuter, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 4.4;
+  ctx.beginPath();
+  ctx.arc(cx, cy, rInner, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // 3) 중심 십자선
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(cx - rInner, cy);
+  ctx.lineTo(cx + rInner, cy);
+  ctx.moveTo(cx, cy - rInner);
+  ctx.lineTo(cx, cy + rInner);
+  ctx.stroke();
+
+  // 4) 등면적 점선 동심원
+  const pts = tr.pts || [];
+  const R_cm = tr.R_cm || 0;
+  ctx.save();
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 2.2;
+  ctx.setLineDash([7, 7]);
+  pts.forEach(p => {
+    const ratio = R_cm > 0 ? (p.r_cm / R_cm) : 0;
+    const rad = ratio * rInner;
+    if (rad > 2) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  });
+  ctx.restore();
+
+  // 5) 빨간색 측정점 포인트
+  const dense = pts.length >= 4;
+  pts.forEach(p => {
+    const ratio = R_cm > 0 ? (p.r_cm / R_cm) : 0;
+    const rad = ratio * rInner;
+    const dotX = cx - rad;
+    ctx.fillStyle = '#dc2626';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.arc(dotX, cy, 9.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  });
+
+  // 6) r1~r5 라벨 (각 점의 우측 아래에 배치, 흰색 테두리 후 진적색 채움)
+  ctx.font = `800 ${dense ? 20 : 22}px ${fontStack}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.lineJoin = 'round';
+  pts.forEach((p, idx) => {
+    const ratio = R_cm > 0 ? (p.r_cm / R_cm) : 0;
+    const rad = ratio * rInner;
+    const dotX = cx - rad;
+    const lblX = dotX + (dense ? 5 : 7);
+    const lblY = cy + (dense ? (10 + (idx % 2) * 20) : 11);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 5.5;
+    ctx.strokeText(p.label, lblX, lblY);
+    ctx.fillStyle = '#991b1b';
+    ctx.fillText(p.label, lblX, lblY);
+  });
+
+  // 7) 하단 안내 캡션
+  ctx.fillStyle = '#475569';
+  ctx.font = `700 22px ${fontStack}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillText(tr.isSmall ? '중심 대표점 (r1 = 0)' : '플랜지 → 중심 방향 등면적 측정점', cx, cy + rOuter + 26);
+
+  const dataUrl = canvas.toDataURL('image/png');
+  const b64 = dataUrl.split(',')[1];
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
 }
 
 function saveProbeLength() {
@@ -4809,7 +4967,11 @@ async function exportTemplateXlsmFile() {
         ['Q', 'R', 'S', 'T', 'U'].forEach(col => setCellNumericXml(s10Doc, s10Data, `${col}${rNum}`, ''));
       }
     }
-    setCellNumericXml(s10Doc, s10Data, 'U11', Number(state.xw.toFixed(2)));
+    if (state.moistMode === 'csv' && emaSlice.length > 0) {
+      setCellFormulaXml(s10Doc, s10Data, 'U11', 'AVERAGE(R6:R10)', 371);
+    } else {
+      setCellNumericXml(s10Doc, s10Data, 'U11', Number(state.xw.toFixed(2)), 371);
+    }
 
     // 4-4) 장비 계수(H16, U16), 사전조사 관찰값(20행) 및 예상 부피·시간(R25, S25)
     setCellNumericXml(s10Doc, s10Data, 'H16', h16Val);
@@ -5053,10 +5215,20 @@ async function exportTemplateXlsmFile() {
       );
     });
 
-    // 하단 여분 행(원래 33~40행) 시프트 복제
-    for (let origTail = 33; origTail <= 40; origTail++) {
-      if (origRowsMap.has(origTail)) cloneOrigRowTo(origTail, origTail + totalExtra);
-    }
+    // RAW DATA(sheet12) 불필요한 우측 여분 빈 열(W열 이후) 및 3회차 평균행 아래 여분 행 정리 (1페이지 딱 맞춤)
+    const lastRawRow = 31 + totalExtra;
+    Array.from(s12Data.getElementsByTagNameNS(OOXML_NS, 'row')).forEach(rEl => {
+      const rNum = parseInt(rEl.getAttribute('r'), 10);
+      if (rNum > lastRawRow) {
+        rEl.parentNode.removeChild(rEl);
+        return;
+      }
+      if (rEl.hasAttribute('spans')) rEl.setAttribute('spans', '1:22');
+      Array.from(rEl.getElementsByTagNameNS(OOXML_NS, 'c')).forEach(cEl => {
+        const p = parseCellCoord(cEl.getAttribute('r'));
+        if (p && p.colNum > 22) cEl.parentNode.removeChild(cEl);
+      });
+    });
 
     // sheet12 mergeCells 교체
     let mergeContainer = s12Root.getElementsByTagNameNS(OOXML_NS, 'mergeCells')[0];
@@ -5069,15 +5241,158 @@ async function exportTemplateXlsmFile() {
         mergeContainer.appendChild(mc);
       });
     }
-    const dim12 = s12Root.getElementsByTagNameNS(OOXML_NS, 'dimension')[0];
-    if (dim12) dim12.setAttribute('ref', `A1:AK${34 + totalExtra}`);
 
+    // ---------------------------------------------------------
+    // 5-B) 사전조사(sheet10) & RAW DATA(sheet12): [페이지 나누기 미리 보기] 기본 보기 + 1페이지(가로1×세로1) 전체 셀 출력 설정
+    // ---------------------------------------------------------
+    const configureSinglePageBreakView = (doc, maxColNum, maxRowNum, dimRef) => {
+      const root = doc.documentElement;
+      const sData = root.getElementsByTagNameNS(OOXML_NS, 'sheetData')[0];
+      if (sData) {
+        Array.from(sData.getElementsByTagNameNS(OOXML_NS, 'row')).forEach(rEl => {
+          const rn = parseInt(rEl.getAttribute('r'), 10);
+          if (rn > maxRowNum) {
+            rEl.parentNode.removeChild(rEl);
+            return;
+          }
+          if (rEl.hasAttribute('spans')) rEl.setAttribute('spans', `1:${maxColNum}`);
+          Array.from(rEl.getElementsByTagNameNS(OOXML_NS, 'c')).forEach(cEl => {
+            const p = parseCellCoord(cEl.getAttribute('r'));
+            if (p && p.colNum > maxColNum) cEl.parentNode.removeChild(cEl);
+          });
+        });
+      }
+
+      // 1) sheetPr -> pageSetUpPr fitToPage="1"
+      let sPr = root.getElementsByTagNameNS(OOXML_NS, 'sheetPr')[0];
+      if (!sPr) {
+        sPr = doc.createElementNS(OOXML_NS, 'sheetPr');
+        root.insertBefore(sPr, root.firstChild);
+      }
+      let psPr = sPr.getElementsByTagNameNS(OOXML_NS, 'pageSetUpPr')[0];
+      if (!psPr) {
+        psPr = doc.createElementNS(OOXML_NS, 'pageSetUpPr');
+        sPr.appendChild(psPr);
+      }
+      psPr.setAttribute('fitToPage', '1');
+
+      // 2) dimension 정확히 인쇄 범위와 일치
+      const dimEl = root.getElementsByTagNameNS(OOXML_NS, 'dimension')[0];
+      if (dimEl) dimEl.setAttribute('ref', dimRef);
+
+      // 3) sheetView -> view="pageBreakPreview" (페이지 나누기 미리 보기 기본 설정)
+      const sViews = root.getElementsByTagNameNS(OOXML_NS, 'sheetViews')[0];
+      if (sViews) {
+        const sv = sViews.getElementsByTagNameNS(OOXML_NS, 'sheetView')[0];
+        if (sv) {
+          sv.setAttribute('view', 'pageBreakPreview');
+          sv.setAttribute('zoomScale', '85');
+          sv.setAttribute('zoomScaleNormal', '100');
+          sv.setAttribute('zoomScaleSheetLayoutView', '85');
+        }
+      }
+
+      // 수동 페이지 구분선이 있다면 제거하여 1페이지 강제 맞춤 보장
+      ['rowBreaks', 'colBreaks'].forEach(tag => {
+        const brk = root.getElementsByTagNameNS(OOXML_NS, tag)[0];
+        if (brk) brk.parentNode.removeChild(brk);
+      });
+
+      // 4) pageMargins 여백 최적화 및 pageSetup (A4 가로 1페이지 × 세로 1페이지 맞춤, ECMA-376 태그 순서 준수)
+      let pMargins = root.getElementsByTagNameNS(OOXML_NS, 'pageMargins')[0];
+      if (pMargins) {
+        pMargins.setAttribute('left', '0.4');
+        pMargins.setAttribute('right', '0.4');
+        pMargins.setAttribute('top', '0.5');
+        pMargins.setAttribute('bottom', '0.5');
+        pMargins.setAttribute('header', '0.25');
+        pMargins.setAttribute('footer', '0.25');
+      }
+      let pSetup = root.getElementsByTagNameNS(OOXML_NS, 'pageSetup')[0];
+      if (!pSetup) {
+        pSetup = doc.createElementNS(OOXML_NS, 'pageSetup');
+        if (pMargins && pMargins.nextSibling) root.insertBefore(pSetup, pMargins.nextSibling);
+        else if (pMargins) root.appendChild(pSetup);
+        else root.appendChild(pSetup);
+      }
+      pSetup.removeAttribute('scale');
+      pSetup.removeAttribute('r:id');
+      pSetup.removeAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      pSetup.setAttribute('paperSize', '9');
+      pSetup.setAttribute('fitToWidth', '1');
+      pSetup.setAttribute('fitToHeight', '1');
+      pSetup.setAttribute('orientation', 'landscape');
+    };
+
+    // 사전조사(sheet10: A1:V27) 및 RAW DATA(sheet12: A1:V{31+totalExtra}) 1페이지 미리보기 적용
+    configureSinglePageBreakView(s10Doc, 22, 27, 'A1:V27');
+    stripCachedFormulaValuesXml(s10Doc.documentElement);
+    zip.file('xl/worksheets/sheet10.xml', serializeXmlDoc(s10Doc));
+
+    configureSinglePageBreakView(s12Doc, 22, lastRawRow, `A1:V${lastRawRow}`);
     stripCachedFormulaValuesXml(s12Root);
     zip.file('xl/worksheets/sheet12.xml', serializeXmlDoc(s12Doc));
+    if (zip.file('xl/worksheets/_rels/sheet12.xml.rels')) zip.remove('xl/worksheets/_rels/sheet12.xml.rels');
 
     // ---------------------------------------------------------
-    // 6) 동적 행 추가(totalExtra > 0) 발생 시 기록지(sheet8), DATA(sheet9), 인쇄영역(workbook.xml) 참조 행 번호 자동 시프트
+    // 6) 기록지(sheet8) 비고(A27:C30) 폰트 크기 9pt 적용 + J7:O14 기존 매크로 도형 삭제 및 STEP 2-2 단면도 이미지 삽입
     // ---------------------------------------------------------
+    // 6-1) styles.xml에 비고 전용 9pt 스타일 2종(A27:B27 굵은 9pt 휴먼명조, C27:C30 일반 9pt 휴먼명조) 등록
+    const stylesPath = 'xl/styles.xml';
+    const stylesDoc = parser.parseFromString(await zip.file(stylesPath).async('string'), 'application/xml');
+    const fontsEl = stylesDoc.getElementsByTagNameNS(OOXML_NS, 'fonts')[0];
+    const cellXfsEl = stylesDoc.getElementsByTagNameNS(OOXML_NS, 'cellXfs')[0];
+    const fontList = Array.from(fontsEl.getElementsByTagNameNS(OOXML_NS, 'font'));
+    const xfList = Array.from(cellXfsEl.getElementsByTagNameNS(OOXML_NS, 'xf'));
+
+    const make9ptFont = (isBold) => {
+      const fEl = stylesDoc.createElementNS(OOXML_NS, 'font');
+      if (isBold) fEl.appendChild(stylesDoc.createElementNS(OOXML_NS, 'b'));
+      const szEl = stylesDoc.createElementNS(OOXML_NS, 'sz');
+      szEl.setAttribute('val', '9');
+      fEl.appendChild(szEl);
+      const nameEl = stylesDoc.createElementNS(OOXML_NS, 'name');
+      nameEl.setAttribute('val', '휴먼명조');
+      fEl.appendChild(nameEl);
+      const csEl = stylesDoc.createElementNS(OOXML_NS, 'charset');
+      csEl.setAttribute('val', '129');
+      fEl.appendChild(csEl);
+      fontsEl.appendChild(fEl);
+      const newIdx = fontList.length;
+      fontList.push(fEl);
+      fontsEl.setAttribute('count', String(fontList.length));
+      return newIdx;
+    };
+
+    const cloneXfWithFont = (baseXfIdx, newFontIdx) => {
+      const cloned = xfList[baseXfIdx].cloneNode(true);
+      cloned.setAttribute('fontId', String(newFontIdx));
+      cloned.setAttribute('applyFont', '1');
+      cellXfsEl.appendChild(cloned);
+      const newXfIdx = xfList.length;
+      xfList.push(cloned);
+      cellXfsEl.setAttribute('count', String(xfList.length));
+      return newXfIdx;
+    };
+
+    const font9BoldIdx = make9ptFont(true);
+    const font9RegIdx  = make9ptFont(false);
+    const xfBigoLabel9 = cloneXfWithFont(883, font9BoldIdx); // A27:B27 (※ 비고 :)
+    const xfBigoText9  = cloneXfWithFont(233, font9RegIdx);  // C27:C30 (1. 2. 3. 본문)
+    zip.file(stylesPath, serializeXmlDoc(stylesDoc));
+
+    // sharedStrings.xml 내 C29 리치텍스트(sst 528) 내부의 sz val="10" 도 9로 통일
+    const sstPath = 'xl/sharedStrings.xml';
+    if (zip.file(sstPath)) {
+      const sstDoc = parser.parseFromString(await zip.file(sstPath).async('string'), 'application/xml');
+      const siList = sstDoc.getElementsByTagNameNS(OOXML_NS, 'si');
+      if (siList[528]) {
+        Array.from(siList[528].getElementsByTagNameNS(OOXML_NS, 'sz')).forEach(sz => sz.setAttribute('val', '9'));
+      }
+      zip.file(sstPath, serializeXmlDoc(sstDoc));
+    }
+
+    // 6-2) 동적 행 추가(totalExtra > 0) 발생 시 기록지(sheet8), DATA(sheet9) 참조 시프트 + 기록지 비고 9pt 스타일 반영
     const mapRawDataRow = (oldR) => {
       if (oldR === 4)  return runMeta[0].hdrRow;
       if (oldR === 10) return runMeta[0].ptStart + 3; // 1회차 I-Factor 셀 (U10)
@@ -5101,11 +5416,54 @@ async function exportTemplateXlsmFile() {
           }
         });
       }
+      if (sPath === 'xl/worksheets/sheet8.xml') {
+        const s8Data = sDoc.getElementsByTagNameNS(OOXML_NS, 'sheetData')[0];
+        ['A27', 'B27'].forEach(coord => {
+          const p = parseCellCoord(coord);
+          const rEl = getOrCreateRowXml(sDoc, s8Data, p.row);
+          const cEl = getOrCreateCellXml(sDoc, rEl, coord);
+          cEl.setAttribute('s', String(xfBigoLabel9));
+        });
+        ['C27', 'C28', 'C29', 'C30'].forEach(coord => {
+          const p = parseCellCoord(coord);
+          const rEl = getOrCreateRowXml(sDoc, s8Data, p.row);
+          const cEl = getOrCreateCellXml(sDoc, rEl, coord);
+          cEl.setAttribute('s', String(xfBigoText9));
+        });
+      }
       stripCachedFormulaValuesXml(sDoc.documentElement);
       zip.file(sPath, serializeXmlDoc(sDoc));
     }
 
-    // 나머지 숨김 시트들도 캐시된 수식 결과값을 비우고 workbook.xml에 fullCalcOnLoad="1" 설정 및 calcChain.xml 제거
+    // 6-3) 기록지(sheet8 -> drawing5.xml) 기존 매크로 도형(SecFig) 삭제 후 J7:O14 테두리 영역에 딱 맞게 STEP 2-2 단면도 PNG 삽입
+    const stackPngBytes = generateStackSectionPngBytes();
+    zip.file('xl/media/stack_section.png', stackPngBytes);
+    zip.file(
+      'xl/drawings/_rels/drawing5.xml.rels',
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/stack_section.png"/>' +
+      '</Relationships>'
+    );
+    // J7(col 9, row 6) 좌상단 테두리 안쪽 1.5pt(19050 EMU) ~ O14(col 14, row 13) 우하단 테두리 안쪽 1.5pt까지 정밀 고정
+    zip.file(
+      'xl/drawings/drawing5.xml',
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n' +
+      '<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">' +
+      '<xdr:twoCellAnchor editAs="twoCell">' +
+      '<xdr:from><xdr:col>9</xdr:col><xdr:colOff>19050</xdr:colOff><xdr:row>6</xdr:row><xdr:rowOff>19050</xdr:rowOff></xdr:from>' +
+      '<xdr:to><xdr:col>14</xdr:col><xdr:colOff>504825</xdr:colOff><xdr:row>13</xdr:row><xdr:rowOff>297815</xdr:rowOff></xdr:to>' +
+      '<xdr:pic>' +
+      '<xdr:nvPicPr><xdr:cNvPr id="2" name="StackTraverseSection"/><xdr:cNvPicPr><a:picLocks noChangeAspect="0"/></xdr:cNvPicPr></xdr:nvPicPr>' +
+      '<xdr:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill>' +
+      '<xdr:spPr><a:xfrm><a:off x="3987987" y="2103344"/><a:ext cx="2628900" cy="2496820"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr>' +
+      '</xdr:pic>' +
+      '<xdr:clientData/>' +
+      '</xdr:twoCellAnchor>' +
+      '</xdr:wsDr>'
+    );
+
+    // 나머지 숨김 시트들도 캐시된 수식 결과값을 비움
     for (const idx of [1, 2, 3, 4, 7]) {
       const p = `xl/worksheets/sheet${idx}.xml`;
       if (zip.file(p)) {
@@ -5115,43 +5473,82 @@ async function exportTemplateXlsmFile() {
       }
     }
 
+    // 모든 시트의 codeName 속성 정리 (매크로 미사용 전환에 따른 깨끗한 통합문서 유지)
+    for (let idx = 1; idx <= 12; idx++) {
+      const p = `xl/worksheets/sheet${idx}.xml`;
+      if (zip.file(p)) {
+        const d = parser.parseFromString(await zip.file(p).async('string'), 'application/xml');
+        const sp = d.getElementsByTagNameNS(OOXML_NS, 'sheetPr')[0];
+        if (sp && sp.hasAttribute('codeName')) {
+          sp.removeAttribute('codeName');
+          zip.file(p, serializeXmlDoc(d));
+        }
+      }
+    }
+
     const wbDoc = parser.parseFromString(await zip.file('xl/workbook.xml').async('string'), 'application/xml');
+    const fvEl = wbDoc.getElementsByTagNameNS(OOXML_NS, 'fileVersion')[0];
+    if (fvEl && fvEl.hasAttribute('codeName')) fvEl.removeAttribute('codeName');
+    const wbPrEl = wbDoc.getElementsByTagNameNS(OOXML_NS, 'workbookPr')[0];
+    if (wbPrEl && wbPrEl.hasAttribute('codeName')) wbPrEl.removeAttribute('codeName');
+
     const calcPr = wbDoc.getElementsByTagNameNS(OOXML_NS, 'calcPr')[0];
     if (calcPr) {
       calcPr.setAttribute('fullCalcOnLoad', '1');
       calcPr.setAttribute('forceFullCalc', '1');
     }
-    // RAW DATA 인쇄 영역($A$1:$V$31)을 추가된 행 수만큼 자동 확장
-    if (totalExtra > 0) {
-      Array.from(wbDoc.getElementsByTagNameNS(OOXML_NS, 'definedName')).forEach(dn => {
-        if (dn.getAttribute('name') === '_xlnm.Print_Area' && dn.textContent && dn.textContent.includes("'RAW DATA'!$A$1:$V$31")) {
-          dn.textContent = `'RAW DATA'!$A$1:$V$${31 + totalExtra}`;
+
+    // 사전조사(localSheetId="9" -> 사전조사!$A$1:$V$27) 및 RAW DATA(localSheetId="11" -> 'RAW DATA'!$A$1:$V${lastRawRow}) 인쇄 영역 확정
+    const defNamesEl = wbDoc.getElementsByTagNameNS(OOXML_NS, 'definedNames')[0];
+    if (defNamesEl) {
+      let hasPrePrintArea = false;
+      let insertBeforeNode = null;
+      Array.from(defNamesEl.getElementsByTagNameNS(OOXML_NS, 'definedName')).forEach(dn => {
+        if (dn.getAttribute('name') === '_xlnm.Print_Area') {
+          if (dn.getAttribute('localSheetId') === '9') {
+            dn.textContent = '사전조사!$A$1:$V$27';
+            hasPrePrintArea = true;
+          } else if (dn.getAttribute('localSheetId') === '11') {
+            dn.textContent = `'RAW DATA'!$A$1:$V$${lastRawRow}`;
+          } else if (dn.getAttribute('localSheetId') === '10') {
+            insertBeforeNode = dn;
+          }
         }
       });
+      if (!hasPrePrintArea) {
+        const preDn = wbDoc.createElementNS(OOXML_NS, 'definedName');
+        preDn.setAttribute('name', '_xlnm.Print_Area');
+        preDn.setAttribute('localSheetId', '9');
+        preDn.textContent = '사전조사!$A$1:$V$27';
+        if (insertBeforeNode) defNamesEl.insertBefore(preDn, insertBeforeNode);
+        else defNamesEl.appendChild(preDn);
+      }
     }
     zip.file('xl/workbook.xml', serializeXmlDoc(wbDoc));
 
-    // calcChain.xml을 제거하여 Excel이 파일을 열 때 변경된 수식 체인을 오류 없이 깨끗하게 재구축하도록 처리
-    if (zip.file('xl/calcChain.xml')) {
-      zip.remove('xl/calcChain.xml');
-      const relsPath = 'xl/_rels/workbook.xml.rels';
-      const relsDoc = parser.parseFromString(await zip.file(relsPath).async('string'), 'application/xml');
-      Array.from(relsDoc.getElementsByTagName('Relationship')).forEach(rel => {
-        if ((rel.getAttribute('Target') || '').includes('calcChain.xml')) {
-          rel.parentNode.removeChild(rel);
-        }
-      });
-      zip.file(relsPath, serializeXmlDoc(relsDoc));
+    // calcChain.xml 및 불필요해진 단면도 매크로(vbaProject.bin) 제거 (자동 재그리기로 인한 삽입 그림 숨김 완전 방지)
+    if (zip.file('xl/calcChain.xml')) zip.remove('xl/calcChain.xml');
+    if (zip.file('xl/vbaProject.bin')) zip.remove('xl/vbaProject.bin');
 
-      const ctPath = '[Content_Types].xml';
-      const ctDoc = parser.parseFromString(await zip.file(ctPath).async('string'), 'application/xml');
-      Array.from(ctDoc.getElementsByTagName('Override')).forEach(ov => {
-        if ((ov.getAttribute('PartName') || '').includes('calcChain.xml')) {
-          ov.parentNode.removeChild(ov);
-        }
-      });
-      zip.file(ctPath, serializeXmlDoc(ctDoc));
-    }
+    const relsPath = 'xl/_rels/workbook.xml.rels';
+    const relsDoc = parser.parseFromString(await zip.file(relsPath).async('string'), 'application/xml');
+    Array.from(relsDoc.getElementsByTagName('Relationship')).forEach(rel => {
+      const tgt = rel.getAttribute('Target') || '';
+      if (tgt.includes('calcChain.xml') || tgt.includes('vbaProject.bin')) {
+        rel.parentNode.removeChild(rel);
+      }
+    });
+    zip.file(relsPath, serializeXmlDoc(relsDoc));
+
+    const ctPath = '[Content_Types].xml';
+    const ctDoc = parser.parseFromString(await zip.file(ctPath).async('string'), 'application/xml');
+    Array.from(ctDoc.getElementsByTagName('Override')).forEach(ov => {
+      const pn = ov.getAttribute('PartName') || '';
+      if (pn.includes('calcChain.xml') || pn.includes('vbaProject.bin')) {
+        ov.parentNode.removeChild(ov);
+      }
+    });
+    zip.file(ctPath, serializeXmlDoc(ctDoc));
 
     const outBlob = await zip.generateAsync({
       type: 'blob',
