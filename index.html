@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#004098">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="먼지시료채취 (반자동식)">
-<title>먼지시료채취 (반자동식) - KXD-502 [Ver. 2-13]</title>
+<title>먼지시료채취 (반자동식) - KXD-502 [Ver. 2-14]</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -76,7 +76,7 @@
         <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
           <p class="text-[10px] text-blue-200 font-medium leading-tight truncate">KXD-502 전용</p>
           <button type="button" id="verHeaderBadge" onclick="openVersionModal()" class="px-1.5 py-0.5 rounded bg-sky-400/25 hover:bg-sky-400/40 border border-sky-300/50 text-amber-200 text-[9.5px] font-extrabold leading-none whitespace-nowrap shrink-0 flex items-center gap-0.5 shadow-sm cursor-pointer" title="버전 및 수정사항 이력 보기">
-            <span id="verHeaderText">Ver. 2-13</span>
+            <span id="verHeaderText">Ver. 2-14</span>
             <span class="text-[8.5px] opacity-90">ⓘ</span>
           </button>
         </div>
@@ -218,7 +218,7 @@
 
         <div class="p-2 rounded-lg bg-white border border-slate-200 flex items-center justify-between">
           <span class="text-xs font-bold text-slate-600">조회 현지기압</span>
-          <span id="queriedPressureText" class="text-xs font-extrabold text-slate-800">- mmHg (- hPa)</span>
+          <span id="queriedPressureText" class="text-xs font-extrabold text-slate-800">- hPa (- mmHg)</span>
         </div>
         <button type="button" onclick="applyQueriedPressureToPre()" class="w-full py-2 px-3 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold shadow-sm">
           사전조사에서의 대기압으로 적용
@@ -621,8 +621,8 @@
             <span id="prePaAutoTag" class="hidden text-[9.5px] font-extrabold text-emerald-600 whitespace-nowrap">✓조회된 현지기압 적용</span>
           </div>
           <div id="prePaWrap" class="inp-blue-wrap w-full h-[29px] px-2">
-            <input type="number" step="0.1" id="prePa" value="760.6" oninput="onPrePaManualEdit()" onchange="fmtInput(this,1)" class="inp-bare text-xs text-right">
-            <span id="prePaUnit" class="unit-tag">mmHg</span>
+            <input type="number" step="0.1" id="prePa" value="1014.0" placeholder="1013.2" oninput="onPrePaManualEdit()" onchange="fmtInput(this,1)" class="inp-bare text-xs text-right">
+            <span id="prePaUnit" class="unit-tag">hPa</span>
           </div>
         </div>
       </div>
@@ -764,7 +764,7 @@
         </div>
         <div class="box-red p-2.5">
           <div class="text-[10.5px] text-red-700 font-bold">배출가스 절대압력 (Pg)</div>
-          <div id="resPg" class="text-sm font-black mt-0.5">760.3 mmHg</div>
+          <div id="resPg" class="text-sm font-black mt-0.5">1013.5 hPa</div>
         </div>
         <div class="box-red p-2.5">
           <div class="text-[10.5px] text-red-700 font-bold">건조가스 분자량 (Md)</div>
@@ -983,7 +983,7 @@
         <div class="flex items-center justify-between">
           <span id="activePointTitle" class="text-xs font-extrabold text-blue-900">현재 지점 : 0 지점</span>
           <div class="flex items-center gap-1">
-            <button type="button" onclick="copyPrevPointValues()" class="px-2 py-1 rounded bg-white border border-slate-300 text-slate-700 text-[10.5px] font-bold">📋 이전 지점 값 복사</button>
+            <button type="button" id="btnCopyPrevPt" onclick="copyPrevPointValues()" class="px-2 py-1 rounded bg-white border border-slate-300 text-slate-700 text-[10.5px] font-bold">📋 이전 지점 값 복사</button>
             <button type="button" onclick="clearCurrentPoint()" class="px-2 py-1 rounded bg-slate-200 text-slate-700 text-[10.5px] font-bold">지점 비우기</button>
           </div>
         </div>
@@ -1080,8 +1080,8 @@
           <div>
             <label class="block text-[10.5px] font-bold text-slate-700 mb-1 truncate">대기압</label>
             <div class="inp-blue-wrap w-full h-[32px] pl-1 pr-0 overflow-hidden">
-              <input type="number" step="0.1" id="ptPa" placeholder="760.0" oninput="saveActivePointField('Pa', this.value)" onchange="fmtInput(this,1)" class="inp-bare text-[11.5px] sm:text-xs text-right">
-              <span class="unit-tag !text-[8.5px] mr-1">mmHg</span>
+              <input type="number" step="0.1" id="ptPa" placeholder="1013.0" oninput="saveActivePointField('Pa', this.value)" onchange="fmtInput(this,1)" class="inp-bare text-[11.5px] sm:text-xs text-right">
+              <span class="unit-tag !text-[8.5px] mr-1">hPa</span>
               <div class="spin-col" oncontextmenu="return false;">
                 <button type="button" tabindex="-1" onpointerdown="startSpinPt('Pa', 1, event)" onpointerup="stopSpinPt()" onpointercancel="stopSpinPt()" onpointerleave="stopSpinPt()" onclick="clickSpinPt('Pa', 1)" aria-label="1 증가">▲</button>
                 <button type="button" tabindex="-1" onpointerdown="startSpinPt('Pa', -1, event)" onpointerup="stopSpinPt()" onpointercancel="stopSpinPt()" onpointerleave="stopSpinPt()" onclick="clickSpinPt('Pa', -1)" aria-label="1 감소">▼</button>
@@ -1164,7 +1164,7 @@
                 <th class="py-1.5 px-2">Tg (℃)</th>
                 <th class="py-1.5 px-2">Tm_in / Tm_out (℃)</th>
                 <th class="py-1.5 px-2">T_imp (℃)</th>
-                <th class="py-1.5 px-2">Pa (mmHg)</th>
+                <th class="py-1.5 px-2">Pa (hPa)</th>
                 <th class="py-1.5 px-2">P_vac (mmHg)</th>
                 <th class="py-1.5 px-2">O₂ (%)</th>
                 <th class="py-1.5 px-2">CO₂ (%)</th>
@@ -1363,7 +1363,7 @@
     <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between gap-2 shrink-0">
       <div>
         <div class="text-[10px] font-extrabold text-blue-700">현재 적용 중인 버전</div>
-        <div id="verModalCurrentTitle" class="text-sm font-black text-[#004098]">Ver. 2-13</div>
+        <div id="verModalCurrentTitle" class="text-sm font-black text-[#004098]">Ver. 2-14</div>
       </div>
       <div class="text-right">
         <div class="text-[10px] font-bold text-slate-500">최종 업데이트</div>
@@ -1389,7 +1389,7 @@
  * 추후 기능 수정 후 GitHub(index.html) 덮어쓰기 시 아래 APP_VERSION과 VERSION_HISTORY 최상단에
  * 새 항목만 추가하면 상단 배지, 브라우저 제목, 개정 이력 팝업, 내보내기 파일에 자동 반영됩니다.
  * ==================================================================================== */
-const APP_VERSION = 'Ver. 2-13';
+const APP_VERSION = 'Ver. 2-14';
 const APP_UPDATED_DATE = '2026. 12. 17.';
 
 /* [팀 공용 굴뚝·측정점 DB 기본 내장 완료 (ktl-sharebase)]
@@ -1398,6 +1398,17 @@ const DEFAULT_FIREBASE_DB_URL = 'https://ktl-sharebase-default-rtdb.asia-southea
 const DEFAULT_FIREBASE_ROOM   = 'ktl_kxd502_stacks';
 
 const VERSION_HISTORY = [
+  {
+    ver: 'Ver. 2-14',
+    date: '2026. 12. 17.',
+    summary: '노즐 선정 참조 오류 수정, 앱-엑셀 계산식(I-Factor) 정밀 일치, 대기압 hPa 전면 전환 및 이전 회차 t지점 복사 지원',
+    changes: [
+      '사전조사 O14(=IF(ABS($O$12-$O$11)<ABS($O$13-$O$11), $O$12, $O$13)) 및 O11(H17 참조), U17(Y 보정계수 반영)과 RAW DATA I-Factor(실측 측정공 대기압 S평균*0.750061 및 Y 보정계수 반영) 수식 정밀 보정',
+      '웹앱 계산 엔진을 엑셀 양식과 동일한 피토계수 선형 내삽법 및 지점별 개별 Kf·△H·유속(Vs) 산출 후 평균 방식으로 통합하여 앱·엑셀 간 I-Factor 수치 오차 해소',
+      '앱 내 모든 대기압(STEP 1-1 조회기압, STEP 4-1 사전조사 대기압, STEP 5 지점별 대기압) 입력·표시 단위를 hPa로 전면 전환(구버전 mmHg 저장값 자동 호환 포함)',
+      'STEP 5의 2회차·3회차 0분(시작지점)에서 [📋 이전 회차 t지점 값 복사]로 직전 회차 t지점 관찰값을 즉시 불러오는 기능 추가'
+    ]
+  },
   {
     ver: 'Ver. 2-13',
     date: '2026. 12. 17.',
@@ -1597,6 +1608,7 @@ let state = {
   moistMode: 'csv',
   emaRows: [],
   xw: 16.43,
+  queriedPaHpa: null,
   queriedPaMmHg: null,
   prePaFromWeather: false,
   calc: {
@@ -1620,6 +1632,18 @@ function createEmptyRun(dur, st) {
 /* ==================== 3. 공통 유틸리티 & PWA 아이콘(ktl 단독) 주입 ==================== */
 function num(v, fb = 0) { const n = parseFloat(v); return Number.isFinite(n) ? n : fb; }
 function hasVal(v) { return v !== '' && v !== null && v !== undefined && Number.isFinite(parseFloat(v)); }
+const HPA_TO_MMHG = 0.750061;
+function normalizeToHpaNum(v, fbHpa = 1013.2) {
+  if (!hasVal(v)) return fbHpa;
+  const n = parseFloat(v);
+  // 구버전(mmHg: 600~850 구간)으로 저장된 값은 자동으로 hPa로 환산 호환
+  return (n >= 600 && n <= 850) ? Number((n / HPA_TO_MMHG).toFixed(1)) : n;
+}
+function normalizeToHpaStr(v) {
+  if (!hasVal(v)) return v;
+  const n = parseFloat(v);
+  return (n >= 600 && n <= 850) ? (n / HPA_TO_MMHG).toFixed(1) : String(v);
+}
 function fmtInput(el, dec) { if (el && hasVal(el.value)) el.value = parseFloat(el.value).toFixed(dec); }
 function showToast(msg) {
   const b = document.getElementById('toastBox');
@@ -2153,13 +2177,14 @@ async function queryOpenMeteo(lat, lon, label) {
     if (!res.ok) throw new Error('API 응답 오류');
     const data = await res.json();
     const t = data.current.temperature_2m;
-    const pHpa = data.current.surface_pressure;
-    const pMmHg = pHpa * 0.75006156;
+    const pHpa = Number(Number(data.current.surface_pressure).toFixed(1));
+    const pMmHg = pHpa * HPA_TO_MMHG;
     document.getElementById('ambientTemp').value = Number(t).toFixed(1);
+    state.queriedPaHpa = pHpa;
     state.queriedPaMmHg = Number(pMmHg.toFixed(1));
-    document.getElementById('queriedPressureText').textContent = `${pMmHg.toFixed(1)} mmHg (${pHpa.toFixed(1)} hPa)`;
+    document.getElementById('queriedPressureText').textContent = `${pHpa.toFixed(1)} hPa (${pMmHg.toFixed(1)} mmHg)`;
     setWeatherStatusBanner(`✓ 조회 위치 : ${label}`, 'ok');
-    showToast(`${label} 기온 ${t.toFixed(1)}℃ / 기압 ${pMmHg.toFixed(1)}mmHg 조회 완료`);
+    showToast(`${label} 기온 ${Number(t).toFixed(1)}℃ / 기압 ${pHpa.toFixed(1)} hPa 조회 완료`);
     onFieldChange();
   } catch (err) {
     setWeatherStatusBanner('⚠️ 기상 서버 연결 실패 (인터넷 연결 확인 또는 수동 기입)', 'warn');
@@ -2227,16 +2252,20 @@ async function fetchGpsWeather() {
 }
 
 function applyQueriedPressureToPre() {
-  if (state.queriedPaMmHg === null) {
+  const qHpa = Number.isFinite(state.queriedPaHpa)
+    ? state.queriedPaHpa
+    : (Number.isFinite(state.queriedPaMmHg) ? Number((state.queriedPaMmHg / HPA_TO_MMHG).toFixed(1)) : null);
+  if (qHpa === null) {
     showToast('먼저 현재 위치 또는 수동 지역 선택으로 현지기압을 조회해 주세요.');
     return;
   }
+  state.queriedPaHpa = qHpa;
   const paEl = document.getElementById('prePa');
-  paEl.value = state.queriedPaMmHg.toFixed(1);
+  paEl.value = qHpa.toFixed(1);
   state.prePaFromWeather = true;
   syncPrePaBoxStyle();
   recalcAll();
-  showToast(`사전조사 대기압(Pa)에 ${state.queriedPaMmHg.toFixed(1)} mmHg 적용 완료`);
+  showToast(`사전조사 대기압(Pa)에 ${qHpa.toFixed(1)} hPa 적용 완료`);
 }
 
 function syncPrePaBoxStyle() {
@@ -3254,7 +3283,7 @@ function setFinalXw(val) {
   recalcAll();
 }
 
-/* ==================== 9. STEP 4 사전조사 및 공정시험기준 노즐·K-Factor 핵심 계산 ==================== */
+/* ==================== 9. STEP 4 사전조사 및 공정시험기준 노즐·K-Factor 핵심 계산 (엑셀 양식과 100% 수식 정합) ==================== */
 function toggleSign(inputId) {
   const el = document.getElementById(inputId);
   if (!el) return;
@@ -3263,42 +3292,74 @@ function toggleSign(inputId) {
   recalcAll();
 }
 
-function matchClosestCp(velocity) {
-  if (!state.pitotRows.length) return 0.840;
-  let best = state.pitotRows[0];
-  let minDiff = Math.abs(velocity - best.v);
-  for (let i = 1; i < state.pitotRows.length; i++) {
-    const d = Math.abs(velocity - state.pitotRows[i].v);
-    if (d < minDiff) { minDiff = d; best = state.pitotRows[i]; }
+/* 엑셀 사전조사!E9 내삽법 수식과 동일하게 유속 구간 선형 내삽으로 피토계수(Cp) 산출 */
+function interpolatePitotCp(velocity) {
+  const sorted = [...state.pitotRows]
+    .filter(r => hasVal(r.v) && hasVal(r.cp))
+    .map(r => ({ v: Number(r.v), cp: Number(r.cp) }))
+    .sort((a, b) => a.v - b.v);
+  if (sorted.length === 0) return 0.840;
+  if (sorted.length === 1) return sorted[0].cp;
+  if (velocity <= sorted[0].v) return sorted[0].cp;
+  if (velocity >= sorted[sorted.length - 1].v) return sorted[sorted.length - 1].cp;
+
+  // Excel MATCH(velocity, B5:B_last, 1): velocity 이하인 가장 큰 인덱스 탐색
+  let idx = 0;
+  for (let i = 0; i < sorted.length - 1; i++) {
+    if (sorted[i].v <= velocity) idx = i;
   }
-  return best.cp;
+  const low = sorted[idx];
+  const high = sorted[Math.min(idx + 1, sorted.length - 1)];
+  const span = Math.abs(high.v - low.v);
+  if (span < 1e-9) return low.cp;
+  // Excel E9 내삽식: (|V - V_low|*Cp_high + |V - V_high|*Cp_low) / (|V - V_low| + |V - V_high|)
+  const dLow = Math.abs(velocity - low.v);
+  const dHigh = Math.abs(velocity - high.v);
+  return (dLow * high.cp + dHigh * low.cp) / (dLow + dHigh);
 }
 
-function calcVelocity(cp, tgC, pv, pg, mw) {
-  if (pv <= 0 || pg <= 0 || mw <= 0) return 0;
+function calcVelocity(cp, tgC, pv, pgMmHg, mw) {
+  if (pv <= 0 || pgMmHg <= 0 || mw <= 0) return 0;
   const r0 = mw / 22.4;
-  const r = r0 * (273.0 / (273.0 + tgC)) * (pg / 760.0);
+  const r = r0 * (273.0 / (273.0 + tgC)) * (pgMmHg / 760.0);
   return r > 0 ? cp * Math.sqrt((2 * 9.81 * pv) / r) : 0;
 }
 
+/* 개별 지점(또는 사전조사) K-Factor 산출 — 엑셀 사전조사!O20 및 RAW DATA!N열 수식과 일치 */
+function calcPointKFactor(dn, dHZero, cp, xwPct, o2, co2, coPpm, tmC, tgC, paHpa, psMmH2O) {
+  if (dn <= 0 || dHZero <= 0 || cp <= 0 || paHpa <= 0) return 0;
+  const bws = xwPct / 100.0;
+  const coPct = coPpm / 10000.0;
+  const n2 = Math.max(0, 100.0 - o2 - co2 - coPct);
+  const md = 0.32 * o2 + 0.44 * co2 + 0.28 * (coPct + n2);
+  const mw = md * (1.0 - bws) + 18.0 * bws;
+  if (mw <= 0) return 0;
+  const paMmHg = paHpa * HPA_TO_MMHG;
+  const pgMmHg = paMmHg + psMmH2O / 13.6;
+  return 7.45e-5 * Math.pow(dn, 4) * dHZero * Math.pow(cp, 2) * Math.pow(1.0 - bws, 2)
+    * (md / mw) * ((tmC + 273.15) / (tgC + 273.15)) * (pgMmHg / paMmHg);
+}
+
 function recalcAll() {
-  // 1) STEP 1-2 0℃ 표준환산 △H@
+  // 1) STEP 1-2 0℃ 표준환산 △H@ (엑셀 사전조사!H17 = H16*(273+refT)/273 정합)
   const dHRaw = num(document.getElementById('deltaHAtRaw').value, 48.10);
   const refT = num(document.getElementById('deltaHRefTemp').value, 20);
-  const dHZero = dHRaw * ((273.15 + refT) / 273.15);
+  const dHZero = dHRaw * ((273.0 + refT) / 273.0);
   document.getElementById('deltaHAtZeroBox').textContent = dHZero.toFixed(2);
 
-  // 2) STEP 4-1 입력값
+  // 2) STEP 4-1 입력값 (대기압 prePa는 hPa 단위)
   const pv = Math.max(0, num(document.getElementById('prePv').value, 0));
   const ps = num(document.getElementById('prePs').value, 0);
   const tg = num(document.getElementById('preTg').value, 0);
-  const pa = Math.max(1, num(document.getElementById('prePa').value, 760));
+  const paHpa = Math.max(1, normalizeToHpaNum(document.getElementById('prePa').value, 1013.2));
+  const paMmHg = paHpa * HPA_TO_MMHG;
   const tmIn = num(document.getElementById('preTmIn').value, 20);
   const tmOut = num(document.getElementById('preTmOut').value, 20);
   const o2 = num(document.getElementById('preO2').value, 0);
   const co2 = num(document.getElementById('preCO2').value, 0);
   const coPpm = num(document.getElementById('preCOppm').value, 0);
   const tr = Math.max(1, num(document.getElementById('preTr').value, 28));
+  const dgmY = num(document.getElementById('dgmY').value, 1.0);
   const xw = state.xw;
   const bws = xw / 100.0;
 
@@ -3311,48 +3372,60 @@ function recalcAll() {
 
   const md = 0.32 * o2 + 0.44 * co2 + 0.28 * (coPct + n2);
   const mw = md * (1 - bws) + 18.0 * bws;
-  const pg = pa + ps / 13.6;
+  const pgMmHg = paMmHg + ps / 13.6;
+  const pgHpa = pgMmHg / HPA_TO_MMHG;
   const tm = (tmIn + tmOut) / 2.0;
   const TgK = 273.0 + tg;
   const TmK = 273.0 + tm;
-  const pm = pa + dHZero / 13.6;
+  const pmMmHg = paMmHg + dHZero / 13.6;
 
-  // 3) 수학적 반복법(Iteration) Cp 및 유속 Vs
+  // 3) 수학적 반복법(Iteration) Cp(선형 내삽법) 및 유속 Vs
+  //    엑셀 사전조사 P20(1회: 초기 Cp=0.840) -> E9(내삽 Cp) -> Q20(2회 유속) 구조와 정확히 일치하도록 (iterN - 1)회 갱신
   const iterN = Math.max(2, parseInt(document.getElementById('cpIterCount').value, 10) || 2);
   let cp = 0.840;
-  let vs = calcVelocity(cp, tg, pv, pg, mw);
-  for (let i = 0; i < iterN; i++) {
-    cp = matchClosestCp(vs);
-    vs = calcVelocity(cp, tg, pv, pg, mw);
+  let vs = calcVelocity(cp, tg, pv, pgMmHg, mw);
+  for (let i = 1; i < iterN; i++) {
+    cp = interpolatePitotCp(vs);
+    vs = calcVelocity(cp, tg, pv, pgMmHg, mw);
   }
 
-  // 4) 공정시험기준 노즐산정 수식 (식 3: 606.98 상수, Vr = 0.400 m³)
-  const Vr_m3 = 0.400;
+  // 4) 공정시험기준 노즐산정 수식 (식 3: 606.98 상수, Vr = 0.400 m³) — 엑셀 사전조사!O11(H17 보정본)과 일치
+  const Vr_L = 400.0;
+  const Vr_m3 = Vr_L / 1000.0;
   let dnIdeal = 0;
-  if (pv > 0 && pg > 0 && (1 - bws) > 0 && cp > 0 && tr > 0) {
-    const term1 = (606.98 * Vr_m3 * pm) / (TmK * cp * tr * (1 - bws));
-    const term2 = Math.sqrt((mw * TgK) / (pg * pv));
+  if (pv > 0 && pgMmHg > 0 && (1 - bws) > 0 && cp > 0 && tr > 0) {
+    const term1 = (606.98 * Vr_m3 * pmMmHg) / (TmK * cp * tr * (1 - bws));
+    const term2 = Math.sqrt((mw * TgK) / (pgMmHg * pv));
     dnIdeal = Math.sqrt(Math.max(0, term1 * term2));
   }
 
-  // 5) 보유 노즐별 Kf, 예상 △H, I-Factor 비교 및 90~110% 충족 노즐 채택
+  // 5) 보유 노즐별 Kf, 예상 △H, 예상 I-Factor 비교 (엑셀 사전조사 O20·E20·S16·Q17·U17 수식과 일치)
   const validNozzles = getValidNozzles();
-  const KF_CONST = 7.45e-5; // 공정시험기준 0℃, 760mmHg 상수 (0℃ 표준환산 △H@ 연동)
   const nozzleStats = validNozzles.map(dn => {
-    const kf = KF_CONST * Math.pow(dn, 4) * dHZero * Math.pow(cp, 2) * Math.pow(1 - bws, 2)
-      * (md / mw) * (TmK / TgK) * (pg / pm);
+    const kf = calcPointKFactor(dn, dHZero, cp, xw, o2, co2, coPpm, tm, tg, paHpa, ps);
     const dH = kf * pv;
     // 등속흡인 100% 유량(DGM 상태 L/min)
-    const area_m2 = (Math.PI * Math.pow(dn / 1000.0, 2)) / 4.0;
-    const q_iso_Lmin = vs * area_m2 * 60.0 * 1000.0 * (1 - bws) * (TmK / TgK) * (pg / pm);
+    const area_m2 = (3.14 * Math.pow(dn / 1000.0, 2)) / 4.0;
+    const q_iso_Lmin = (vs > 0 && pmMmHg > 0)
+      ? (vs * area_m2 * 60.0 * 1000.0 * (1 - bws) * (TmK / TgK) * (pgMmHg / (paMmHg + dH / 13.6)))
+      : 0;
     const time400 = q_iso_Lmin > 0 ? (400.0 / q_iso_Lmin) : 0;
-    // 목표 400L를 예상시간 tr 동안 채취할 때 등속흡인계수 I-Factor (%) = (Dn_ideal / dn)² × 100
-    const iFactor = (dn > 0 && dnIdeal > 0) ? (Math.pow(dnIdeal / dn, 2) * 100.0) : 0;
+
+    // 엑셀 사전조사!S16 -> Q17 -> U17 과 동일한 I-Factor 산출
+    let iFactor = 0;
+    if (dn > 0 && vs > 0 && tr > 0 && pgMmHg > 0 && (100.0 - xw) > 0) {
+      const vmStdPre = 0.3592 * dgmY * Vr_L * (paMmHg + dH / 13.6) / TmK;
+      const vicPre = vmStdPre * xw / (100.0 - xw) * (18.0 / 22.4);
+      const anCm2 = 3.14 * Math.pow(dn / 10.0, 2) / 4.0;
+      const numer = TgK * (0.00346 * vicPre + (Vr_L * dgmY / 1000.0) * (paMmHg + dH / 13.6) / TmK);
+      const denom = pgMmHg * tr * vs * anCm2;
+      iFactor = denom > 0 ? (numer / denom) * 16670.0 : 0;
+    }
     const inRange = iFactor >= 90.0 && iFactor <= 110.0;
     return { dn, kf, dH, q_iso_Lmin, time400, iFactor, inRange };
   });
 
-  // 90~110% 충족 노즐 중 Dn_ideal 최근접 노즐 자동 선정
+  // 90~110% 충족 노즐 중 Dn_ideal 최근접 노즐 자동 선정 (사전조사!O14 최근접 선택과 동일)
   const candidates = nozzleStats.filter(n => n.inRange);
   let adopted = null;
   if (state.selectedNozzle && candidates.some(c => Math.abs(c.dn - state.selectedNozzle) < 0.001)) {
@@ -3368,7 +3441,7 @@ function recalcAll() {
   const finalIF = adopted ? adopted.iFactor : 0;
 
   state.calc = {
-    dHAtZero: dHZero, md, mw, pg, tm, cp, vs, dnIdeal,
+    dHAtZero: dHZero, md, mw, pg: pgMmHg, pgHpa, paHpa, paMmHg, tm, cp, vs, dnIdeal,
     dnAdopted: finalDn, kf: finalKf, dH: finalDH, iFactor: finalIF
   };
 
@@ -3397,7 +3470,7 @@ function recalcAll() {
 
   // UI 업데이트 - STEP 4-2
   document.getElementById('resXw').textContent = `${xw.toFixed(2)} %`;
-  document.getElementById('resPg').textContent = `${pg.toFixed(1)} mmHg`;
+  document.getElementById('resPg').textContent = `${pgHpa.toFixed(1)} hPa (${pgMmHg.toFixed(1)} mmHg)`;
   document.getElementById('resMd').textContent = `${md.toFixed(2)} g/mol`;
   document.getElementById('resMw').textContent = `${mw.toFixed(2)} g/mol`;
   document.getElementById('resTm').textContent = `${tm.toFixed(1)} ℃`;
@@ -3440,7 +3513,7 @@ function recalcAll() {
   document.getElementById('s5BarCp').textContent = cp.toFixed(3);
   document.getElementById('s5BarKf').textContent = adopted ? finalKf.toFixed(2) : '-';
   document.getElementById('s5BarXw').textContent = `${xw.toFixed(2)}%`;
-  document.getElementById('s5BarY').textContent = num(document.getElementById('dgmY').value, 1).toFixed(3);
+  document.getElementById('s5BarY').textContent = dgmY.toFixed(3);
 
   renderStep5();
   saveSessionAuto();
@@ -3462,7 +3535,7 @@ function resetPreSurveyInputs() {
   showToast('사전조사 관찰값이 초기화되었습니다.');
 }
 
-/* ==================== 10. STEP 5 시료채취 (1~3회 일지 & 3회 종합) ==================== */
+/* ==================== 10. STEP 5 시료채취 (1~3회 일지 & 3회 종합 — 엑셀 RAW DATA 지점별 수식 정합) ==================== */
 const PT_SUB_HTML = [
   '시작지점',
   '<span class="vfrac"><span>1</span><span>4</span></span><i>t</i> 지점',
@@ -3507,6 +3580,44 @@ function isPointFilled(pt, idx) {
   return hasVal(pt.Vm) && obsOk;
 }
 
+/* 지점 1개의 파생 물리량(Kf, △H, r0, r, Vs) 계산 — 엑셀 RAW DATA 각 행(N, D, P, Q, O열)과 동일 */
+function evalSingleRunPointMetrics(p) {
+  const dn = state.calc.dnAdopted || 0;
+  const dHZero = state.calc.dHAtZero || 0;
+  const cp = state.calc.cp || 0.840;
+  const xw = state.xw;
+  const preO2 = num(document.getElementById('preO2')?.value, 10);
+  const preCO2 = num(document.getElementById('preCO2')?.value, 6);
+  const prePaHpa = state.calc.paHpa || 1013.2;
+
+  const pv = num(p.Pv, 0);
+  const ps = num(p.Ps, 0);
+  const tg = num(p.Tg, 0);
+  const tmIn = hasVal(p.TmIn) ? num(p.TmIn) : 20.0;
+  const tmOut = hasVal(p.TmOut) ? num(p.TmOut) : tmIn;
+  const tm = (tmIn + tmOut) / 2.0;
+  const timp = num(p.Timp, 15);
+  const paHpa = hasVal(p.Pa) ? normalizeToHpaNum(p.Pa, prePaHpa) : prePaHpa;
+  const pvac = num(p.Pvac, 0);
+  const o2 = hasVal(p.O2) ? num(p.O2) : preO2;
+  const co2 = hasVal(p.CO2) ? num(p.CO2) : preCO2;
+  const coPpm = hasVal(p.COppm) ? num(p.COppm) : 0;
+
+  const kfPt = (dn > 0 && dHZero > 0)
+    ? calcPointKFactor(dn, dHZero, cp, xw, o2, co2, coPpm, tm, tg, paHpa, ps)
+    : (state.calc.kf || 0);
+  const dHPt = pv * kfPt;
+
+  const coPct = coPpm / 10000.0;
+  const n2 = Math.max(0, 100.0 - o2 - co2 - coPct);
+  const r0Pt = (1.0 / 22.4 / 100.0) * (((100.0 - xw) / 100.0) * (32.0 * o2 + 44.0 * co2 + 28.0 * coPct + 28.0 * n2) + 18.0 * xw);
+  const pgMmHg = paHpa * HPA_TO_MMHG + ps / 13.6;
+  const rPt = r0Pt * (273.0 / (273.0 + tg)) * (pgMmHg / 760.0);
+  const vsPt = (pv > 0 && rPt > 0) ? (cp * Math.sqrt((2.0 * 9.81 * pv) / rPt)) : 0;
+
+  return { pv, ps, tg, tm, timp, paHpa, pvac, o2, co2, coPpm, kfPt, dHPt, r0Pt, rPt, vsPt };
+}
+
 function evaluateRunStatus(run) {
   if (run.points && run.points[0]) run.points[0].Vm = '0';
   const filledFlags = run.points.map((p, idx) => isPointFilled(p, idx));
@@ -3518,57 +3629,56 @@ function evaluateRunStatus(run) {
   const isComplete = p0 && midCount >= 2 && pEnd;
   const targetTotal = 5;
 
-  // 입력된 모든 유효 관찰지점(0분 시작지점 포함) 평균 산출 (KXD-502 Raw Data 시트 기준)
+  // 입력된 유효 관찰지점(0분 시작지점 포함)별 물리량 계산 후 평균 — 엑셀 RAW DATA 평균 행 및 결과값(Q4, U7, U10)과 일치
   const samplePts = run.points.filter(p => hasVal(p.Pv) && hasVal(p.Tg));
-  const kf = state.calc.kf || 0;
   const dgmY = num(document.getElementById('dgmY').value, 1.0);
   const xw = state.xw;
   const dn = state.calc.dnAdopted || 0;
-  const cp = state.calc.cp || 0.840;
   const dur = num(run.duration, 0);
 
   const dVm = hasVal(run.points[4].Vm)
     ? Math.max(0, num(run.points[4].Vm) - 0)
     : 0;
 
-  let avgPv = 0, avgPs = 0, avgDH = 0, avgTg = 0, avgTm = 0, avgTimp = 0, avgPa = 0, avgPvac = 0, avgO2 = 0, avgCO2 = 0, avgCO = 0;
+  let avgPv = 0, avgPs = 0, avgDH = 0, avgTg = 0, avgTm = 0, avgTimp = 0, avgPa = 0, avgPvac = 0, avgO2 = 0, avgCO2 = 0, avgCO = 0, avgKf = 0;
   let vmStd = 0, vic = 0, vsAvg = 0, iFactor = 0;
 
   if (samplePts.length > 0) {
-    const avgOf = fn => samplePts.reduce((s, p) => s + fn(p), 0) / samplePts.length;
-    avgPv   = avgOf(p => num(p.Pv, 0));
-    avgPs   = avgOf(p => num(p.Ps, 0));
-    avgDH   = avgPv * kf;
-    avgTg   = avgOf(p => num(p.Tg, 0));
-    avgTm   = avgOf(p => (num(p.TmIn, 20) + num(p.TmOut, 20)) / 2.0);
-    avgTimp = avgOf(p => num(p.Timp, 15));
-    avgPa   = avgOf(p => num(p.Pa, 760));
-    avgPvac = avgOf(p => num(p.Pvac, 0));
-    avgO2   = avgOf(p => num(p.O2, num(document.getElementById('preO2').value, 10)));
-    avgCO2  = avgOf(p => num(p.CO2, num(document.getElementById('preCO2').value, 6)));
-    avgCO   = avgOf(p => num(p.COppm, 0));
+    const metrics = samplePts.map(p => evalSingleRunPointMetrics(p));
+    const avgOf = fn => metrics.reduce((s, m) => s + fn(m), 0) / metrics.length;
+    avgPv   = avgOf(m => m.pv);
+    avgPs   = avgOf(m => m.ps);
+    avgKf   = avgOf(m => m.kfPt);
+    avgDH   = avgOf(m => m.dHPt);
+    avgTg   = avgOf(m => m.tg);
+    avgTm   = avgOf(m => m.tm);
+    avgTimp = avgOf(m => m.timp);
+    avgPa   = avgOf(m => m.paHpa); // hPa 단위 평균
+    avgPvac = avgOf(m => m.pvac);
+    avgO2   = avgOf(m => m.o2);
+    avgCO2  = avgOf(m => m.co2);
+    avgCO   = avgOf(m => m.coPpm);
+    vsAvg   = avgOf(m => m.vsPt);  // 엑셀 AVERAGE(O7:O11)와 동일하게 지점별 유속의 평균
 
-    const coPct = avgCO / 10000.0;
-    const n2 = Math.max(0, 100 - avgO2 - avgCO2 - coPct);
-    const md = 0.32 * avgO2 + 0.44 * avgCO2 + 0.28 * (coPct + n2);
-    const mw = md * (1 - xw / 100.0) + 18.0 * (xw / 100.0);
-    const pgAvg = avgPa + avgPs / 13.6;
+    const avgPaMmHg = avgPa * HPA_TO_MMHG;
+    const pgAvgMmHg = avgPaMmHg + avgPs / 13.6;
 
-    vsAvg = calcVelocity(cp, avgTg, avgPv, pgAvg, mw);
-
-    if (dVm > 0 && dur > 0 && dn > 0 && vsAvg > 0) {
-      vmStd = dVm * dgmY * (273.0 / (273.0 + avgTm)) * ((avgPa + avgDH / 13.6) / 760.0);
-      vic = vmStd * (18.0 / 22.4) * (xw / (100.0 - xw));
-      const An_cm2 = (Math.PI * Math.pow(dn / 10.0, 2)) / 4.0;
-      const numer = (273.0 + avgTg) * (0.00346 * vic + ((dVm * dgmY) / 1000.0) * ((avgPa + avgDH / 13.6) / (273.0 + avgTm)));
-      const denom = pgAvg * dur * vsAvg * An_cm2;
+    if (dVm > 0 && dur > 0 && dn > 0 && vsAvg > 0 && pgAvgMmHg > 0 && (100.0 - xw) > 0) {
+      // 엑셀 Q4: 0.3592 * Y * O4 * (T_avg*0.750061 + D_avg/13.6) / (273 + H_avg)
+      vmStd = 0.3592 * dgmY * dVm * (avgPaMmHg + avgDH / 13.6) / (273.0 + avgTm);
+      // 엑셀 U7: Q4 * H4 / (100 - H4) * 18 / 22.4
+      vic = vmStd * (xw / (100.0 - xw)) * (18.0 / 22.4);
+      // 엑셀 U10(보정본): (E_avg+273)*(0.00346*U7 + (O4*Y/1000)*((T_avg*0.750061)+D_avg/13.6)/(H_avg+273)) / (((S_avg*0.750061)+C_avg/13.6)*V4*O_avg*3.14*(D4/10)^2/4) * 16670
+      const An_cm2 = (3.14 * Math.pow(dn / 10.0, 2)) / 4.0;
+      const numer = (273.0 + avgTg) * (0.00346 * vic + ((dVm * dgmY) / 1000.0) * ((avgPaMmHg + avgDH / 13.6) / (273.0 + avgTm)));
+      const denom = pgAvgMmHg * dur * vsAvg * An_cm2;
       iFactor = denom > 0 ? (numer / denom) * 16670.0 : 0;
     }
   }
 
   return {
     filledFlags, totalFilled, isComplete, targetTotal, sampleCount: samplePts.length,
-    dVm, vmStd, vic, vsAvg, iFactor,
+    dVm, vmStd, vic, vsAvg, iFactor, avgKf,
     avgPv, avgPs, avgDH, avgTg, avgTm, avgTimp, avgPa, avgPvac, avgO2, avgCO2, avgCO
   };
 }
@@ -3582,6 +3692,23 @@ function selectRunTab(idx) {
 function selectPointTab(ptIdx) {
   state.activePoint = ptIdx;
   renderStep5();
+}
+
+function syncCopyPrevBtnUI() {
+  const btn = document.getElementById('btnCopyPrevPt');
+  if (!btn || state.activeRun > 2) return;
+  if (state.activePoint === 0) {
+    if (state.activeRun > 0) {
+      btn.textContent = `📋 ${state.activeRun}회차 t지점 값 복사`;
+      btn.className = 'px-2 py-1 rounded bg-blue-50 border border-blue-300 text-blue-800 text-[10.5px] font-extrabold';
+    } else {
+      btn.textContent = '📋 이전 지점 값 복사';
+      btn.className = 'px-2 py-1 rounded bg-slate-100 border border-slate-200 text-slate-400 text-[10.5px] font-bold';
+    }
+  } else {
+    btn.textContent = '📋 이전 지점 값 복사';
+    btn.className = 'px-2 py-1 rounded bg-white border border-slate-300 text-slate-700 text-[10.5px] font-bold';
+  }
 }
 
 function renderStep5() {
@@ -3663,6 +3790,8 @@ function renderStep5() {
   document.getElementById('ptVmFixedBox').classList.toggle('hidden', !isStartPt);
   document.getElementById('ptVmWrap').classList.toggle('hidden', isStartPt);
   document.getElementById('activePointTitle').innerHTML = `현재 입력 : ${formatPointElapsedText(run.duration, state.activePoint)} (${PT_SUB_HTML[state.activePoint]})`;
+  syncCopyPrevBtnUI();
+
   const bindMap = [
     ['ptVm', 'Vm'], ['ptPv', 'Pv'], ['ptPs', 'Ps'], ['ptTg', 'Tg'],
     ['ptTmIn', 'TmIn'], ['ptTmOut', 'TmOut'], ['ptTimp', 'Timp'],
@@ -3679,8 +3808,11 @@ function renderStep5() {
 }
 
 function updateActivePointDerived(pt) {
-  const kf = state.calc.kf || 0;
-  const dH = hasVal(pt.Pv) && kf > 0 ? (num(pt.Pv) * kf) : null;
+  let dH = null;
+  if (hasVal(pt.Pv)) {
+    const m = evalSingleRunPointMetrics(pt);
+    if (m.kfPt > 0) dH = m.dHPt;
+  }
   document.getElementById('ptDeltaHBox').textContent = dH !== null ? dH.toFixed(2) : '-';
 
   const coPct = hasVal(pt.COppm) ? (num(pt.COppm) / 10000.0) : 0;
@@ -3694,13 +3826,17 @@ function updateActivePointDerived(pt) {
 }
 
 function renderRunLogTable(run, st) {
-  const kf = state.calc.kf || 0;
   const tbody = document.getElementById('runLogTableBody');
   tbody.innerHTML = run.points.map((p, idx) => {
-    const dH = hasVal(p.Pv) && kf > 0 ? (num(p.Pv) * kf).toFixed(2) : '-';
+    let dH = '-';
+    if (hasVal(p.Pv)) {
+      const m = evalSingleRunPointMetrics(p);
+      if (m.kfPt > 0) dH = m.dHPt.toFixed(2);
+    }
     const tmStr = (hasVal(p.TmIn) || hasVal(p.TmOut))
       ? `${hasVal(p.TmIn) ? num(p.TmIn).toFixed(1) : '-'} / ${hasVal(p.TmOut) ? num(p.TmOut).toFixed(1) : '-'}`
       : '-';
+    const paDisp = hasVal(p.Pa) ? normalizeToHpaNum(p.Pa).toFixed(1) : '-';
     return `
       <tr onclick="selectPointTab(${idx})" class="cursor-pointer ${state.activePoint === idx ? 'bg-blue-50/70 font-bold' : 'bg-white'}">
         <td class="py-1.5 px-2 text-center font-bold text-slate-800">${PT_SUB_HTML[idx]}</td>
@@ -3712,7 +3848,7 @@ function renderRunLogTable(run, st) {
         <td class="py-1.5 px-2">${hasVal(p.Tg) ? num(p.Tg).toFixed(1) : '-'}</td>
         <td class="py-1.5 px-2">${tmStr}</td>
         <td class="py-1.5 px-2">${hasVal(p.Timp) ? num(p.Timp).toFixed(1) : '-'}</td>
-        <td class="py-1.5 px-2">${hasVal(p.Pa) ? num(p.Pa).toFixed(1) : '-'}</td>
+        <td class="py-1.5 px-2">${paDisp}</td>
         <td class="py-1.5 px-2">${hasVal(p.Pvac) ? num(p.Pvac).toFixed(1) : '-'}</td>
         <td class="py-1.5 px-2">${hasVal(p.O2) ? num(p.O2).toFixed(2) : '-'}</td>
         <td class="py-1.5 px-2">${hasVal(p.CO2) ? num(p.CO2).toFixed(2) : '-'}</td>
@@ -3721,7 +3857,7 @@ function renderRunLogTable(run, st) {
     `;
   }).join('');
 
-  // 최하단 평균/ΔVm 요약 행 (단위 없이 숫자만 표기)
+  // 최하단 평균/ΔVm 요약 행 (단위 없이 숫자만 표기, 대기압은 hPa 평균)
   const hasS = st.sampleCount > 0;
   document.getElementById('runLogTableFoot').innerHTML = `
     <tr class="bg-red-50 text-red-950 font-extrabold border-t border-red-200">
@@ -3872,11 +4008,11 @@ function stepPtField(key, delta) {
   const pt = state.runs[state.activeRun].points[state.activePoint];
   let base;
   if (hasVal(el.value)) {
-    base = parseFloat(el.value);
+    base = key === 'Pa' ? normalizeToHpaNum(el.value, 1013.0) : parseFloat(el.value);
   } else if (hasVal(pt[key])) {
-    base = parseFloat(pt[key]);
+    base = key === 'Pa' ? normalizeToHpaNum(pt[key], 1013.0) : parseFloat(pt[key]);
   } else {
-    base = (key === 'Pa') ? 760.0 : 0.0;
+    base = (key === 'Pa') ? 1013.0 : 0.0;
   }
   let next = Math.round((base + delta) * 10) / 10;
   if (key === 'Pa' || key === 'Pvac') next = Math.max(0, next);
@@ -3918,7 +4054,7 @@ function copyPreSurveyToRun() {
   pt.TmIn = document.getElementById('preTmIn').value;
   pt.TmOut = document.getElementById('preTmOut').value;
   pt.Timp = pt.Timp || '15.0';
-  pt.Pa = document.getElementById('prePa').value;
+  pt.Pa = normalizeToHpaStr(document.getElementById('prePa').value);
   pt.O2 = document.getElementById('preO2').value;
   pt.CO2 = document.getElementById('preCO2').value;
   pt.COppm = document.getElementById('preCOppm').value;
@@ -3927,19 +4063,53 @@ function copyPreSurveyToRun() {
   showToast('현재 지점에 사전조사 관찰값을 가져왔습니다.');
 }
 
+/* 회차 내 이전 지점 복사 + 2·3회차 0분(시작지점)에서는 직전 회차 t지점(또는 마지막 입력 지점) 복사 */
 function copyPrevPointValues() {
-  if (state.activeRun > 2 || state.activePoint === 0) {
-    showToast('이전 지점이 없습니다.');
+  if (state.activeRun > 2) return;
+  const hasAnyObs = (p) => p && (hasVal(p.Pv) || hasVal(p.Ps) || hasVal(p.Tg) || hasVal(p.TmIn) || hasVal(p.TmOut) || hasVal(p.O2));
+
+  if (state.activePoint === 0) {
+    if (state.activeRun === 0) {
+      showToast('1회차 시작지점(0분)입니다. 상단의 [사전조사 가져오기]를 이용해 주세요.');
+      return;
+    }
+    const prevRunIdx = state.activeRun - 1;
+    const prevPts = state.runs[prevRunIdx].points || [];
+    let src = null;
+    let srcPtIdx = -1;
+    // 직전 회차의 t지점(인덱스 4) 우선 탐색, 미입력 시 직전 회차의 가장 마지막 유효 지점 탐색
+    for (let i = 4; i >= 0; i--) {
+      if (hasAnyObs(prevPts[i])) {
+        src = prevPts[i];
+        srcPtIdx = i;
+        break;
+      }
+    }
+    if (!src) {
+      showToast(`${prevRunIdx + 1}회차에 복사할 측정 데이터가 없습니다.`);
+      return;
+    }
+    const cur = state.runs[state.activeRun].points[0];
+    cur.Vm = '0';
+    ['Pv', 'Ps', 'Tg', 'TmIn', 'TmOut', 'Timp', 'Pa', 'Pvac', 'O2', 'CO2', 'COppm'].forEach(k => {
+      cur[k] = k === 'Pa' ? normalizeToHpaStr(src[k]) : src[k];
+    });
+    renderStep5();
+    saveSessionAuto();
+    showToast(`${prevRunIdx + 1}회차 ${PT_PLAIN_NAMES[srcPtIdx]} 데이터를 ${state.activeRun + 1}회차 시작지점(0분)에 복사했습니다.`);
     return;
   }
+
   const pts = state.runs[state.activeRun].points;
   let src = null;
   for (let i = state.activePoint - 1; i >= 0; i--) {
-    if (hasVal(pts[i].Pv) || hasVal(pts[i].Tg)) { src = pts[i]; break; }
+    if (hasAnyObs(pts[i])) { src = pts[i]; break; }
   }
   if (!src) { showToast('복사할 이전 지점 데이터가 없습니다.'); return; }
   const cur = pts[state.activePoint];
-  ['Pv', 'Ps', 'Tg', 'TmIn', 'TmOut', 'Timp', 'Pa', 'Pvac', 'O2', 'CO2', 'COppm'].forEach(k => { cur[k] = src[k]; });
+  ['Pv', 'Ps', 'Tg', 'TmIn', 'TmOut', 'Timp', 'Pa', 'Pvac', 'O2', 'CO2', 'COppm'].forEach(k => {
+    cur[k] = k === 'Pa' ? normalizeToHpaStr(src[k]) : src[k];
+  });
   renderStep5();
   saveSessionAuto();
   showToast('이전 지점 관찰값(누적부피 제외)을 복사했습니다.');
@@ -4014,7 +4184,8 @@ function applySnapshot(snap) {
   if (snap.fields) {
     FIELD_IDS.forEach(id => {
       if (snap.fields[id] !== undefined && document.getElementById(id)) {
-        document.getElementById(id).value = snap.fields[id];
+        const rawVal = id === 'prePa' ? normalizeToHpaStr(snap.fields[id]) : snap.fields[id];
+        document.getElementById(id).value = rawVal;
       }
     });
   }
@@ -4022,8 +4193,25 @@ function applySnapshot(snap) {
     if (Array.isArray(snap.state.pitotRows) && snap.state.pitotRows.length) state.pitotRows = snap.state.pitotRows;
     if (Array.isArray(snap.state.nozzles) && snap.state.nozzles.length) state.nozzles = snap.state.nozzles;
     if (typeof snap.state.xw === 'number') state.xw = snap.state.xw;
-    if (Array.isArray(snap.state.runs) && snap.state.runs.length === 3) state.runs = snap.state.runs;
-    if (typeof snap.state.queriedPaMmHg === 'number') state.queriedPaMmHg = snap.state.queriedPaMmHg;
+    if (Array.isArray(snap.state.runs) && snap.state.runs.length === 3) {
+      snap.state.runs.forEach(r => {
+        if (r && Array.isArray(r.points)) {
+          r.points.forEach(p => { if (p && hasVal(p.Pa)) p.Pa = normalizeToHpaStr(p.Pa); });
+        }
+      });
+      state.runs = snap.state.runs;
+    }
+    if (typeof snap.state.queriedPaHpa === 'number') {
+      state.queriedPaHpa = snap.state.queriedPaHpa;
+      state.queriedPaMmHg = Number((snap.state.queriedPaHpa * HPA_TO_MMHG).toFixed(1));
+    } else if (typeof snap.state.queriedPaMmHg === 'number') {
+      state.queriedPaMmHg = snap.state.queriedPaMmHg;
+      state.queriedPaHpa = Number((snap.state.queriedPaMmHg / HPA_TO_MMHG).toFixed(1));
+    }
+    if (Number.isFinite(state.queriedPaHpa)) {
+      const qEl = document.getElementById('queriedPressureText');
+      if (qEl) qEl.textContent = `${state.queriedPaHpa.toFixed(1)} hPa (${(state.queriedPaHpa * HPA_TO_MMHG).toFixed(1)} mmHg)`;
+    }
     state.prePaFromWeather = !!snap.state.prePaFromWeather;
   }
 }
@@ -4098,7 +4286,7 @@ function exportExcelFile() {
     ['접수번호', document.getElementById('receiptNo').value, '채취자명', document.getElementById('samplerPerson').value],
     ['사업장명', document.getElementById('companyName').value, '굴뚝번호', document.getElementById('stackNo').value],
     ['측정대상명', getFacilityFullName(), '시료채취일', document.getElementById('sampleDate').value],
-    ['기온 (℃)', document.getElementById('ambientTemp').value, '조회 현지기압 (mmHg)', state.queriedPaMmHg !== null ? state.queriedPaMmHg.toFixed(1) : '-'],
+    ['기온 (℃)', document.getElementById('ambientTemp').value, '조회 현지기압 (hPa)', state.queriedPaHpa !== null ? state.queriedPaHpa.toFixed(1) : '-'],
     [],
     ['시료채취장치', document.getElementById('samplerName').value, '제작사', document.getElementById('samplerMaker').value],
     ['장비고유번호', document.getElementById('samplerSerial').value, '제조사 보정계수 (Y)', document.getElementById('dgmY').value],
@@ -4181,8 +4369,8 @@ function exportExcelFile() {
     ['동압 (Pv)', document.getElementById('prePv').value, 'mmH2O', '사전조사 입력'],
     ['정압 (Ps)', document.getElementById('prePs').value, 'mmH2O', '사전조사 입력'],
     ['배출가스 온도 (Tg)', document.getElementById('preTg').value, '℃', '사전조사 입력'],
-    ['대기압 (Pa)', document.getElementById('prePa').value, 'mmHg', '사전조사 입력'],
-    ['대기압 환산 (Pa)', (num(document.getElementById('prePa').value, 760) / 0.750061).toFixed(1), 'hPa', '자동 환산'],
+    ['대기압 (Pa)', document.getElementById('prePa').value, 'hPa', '사전조사 입력'],
+    ['대기압 환산 (Pa)', (normalizeToHpaNum(document.getElementById('prePa').value, 1013.2) * HPA_TO_MMHG).toFixed(2), 'mmHg', '자동 환산'],
     ['DGM 입구온도 (Tm_in)', document.getElementById('preTmIn').value, '℃', '사전조사 입력'],
     ['DGM 출구온도 (Tm_out)', document.getElementById('preTmOut').value, '℃', '사전조사 입력'],
     ['DGM 평균온도 (Tm)', state.calc.tm.toFixed(1), '℃', '계산 결과'],
@@ -4192,7 +4380,7 @@ function exportExcelFile() {
     ['질소 (N2)', n2Pre.toFixed(2), '%', '계산 결과'],
     ['흡인가스 목표 부피 (Vr)', '400.00', 'L', '고정값'],
     ['예상 채취시간 (tr)', document.getElementById('preTr').value, 'min', '사전조사 입력'],
-    ['배출가스 절대압력 (Pg)', state.calc.pg.toFixed(2), 'mmHg', '계산 결과'],
+    ['배출가스 절대압력 (Pg)', `${(state.calc.pgHpa || 0).toFixed(1)} hPa (${state.calc.pg.toFixed(2)} mmHg)`, 'hPa', '계산 결과'],
     ['건조가스 분자량 (Md)', state.calc.md.toFixed(2), 'g/mol', '계산 결과'],
     ['습윤가스 분자량 (Mw)', state.calc.mw.toFixed(2), 'g/mol', '계산 결과'],
     ['최종 피토계수 (Cp)', state.calc.cp.toFixed(3), '', '계산 결과'],
@@ -4228,14 +4416,19 @@ function exportExcelFile() {
     const st = statuses[i];
     s4.push([]);
     s4.push([`[${i + 1}회 시료채취 일지]`, `채취시간: ${run.duration}분`, `시작시간: ${run.startTime}`, `종료시간: ${calcEndTime24HHMM(run.startTime, run.duration)} (${calcEndTimeStr(run.startTime, run.duration)})`, `상태: ${st.isComplete ? '시료채취완료' : '미수행'}`]);
-    s4.push(['지점', '경과(분:초)', 'Vm (L)', 'Pv (mmH2O)', 'Ps (mmH2O)', '△H (mmH2O)', 'Tg (℃)', 'Tm_in (℃)', 'Tm_out (℃)', 'T_imp (℃)', 'Pa (mmHg)', 'Pa (hPa)', 'P_vac (mmHg)', 'O2 (%)', 'CO2 (%)', 'CO (ppm)']);
+    s4.push(['지점', '경과(분:초)', 'Vm (L)', 'Pv (mmH2O)', 'Ps (mmH2O)', '△H (mmH2O)', 'Tg (℃)', 'Tm_in (℃)', 'Tm_out (℃)', 'T_imp (℃)', 'Pa (hPa)', 'Pa (mmHg)', 'P_vac (mmHg)', 'O2 (%)', 'CO2 (%)', 'CO (ppm)']);
     run.points.forEach((p, idx) => {
-      const dH = hasVal(p.Pv) && state.calc.kf > 0 ? (num(p.Pv) * state.calc.kf).toFixed(2) : '';
-      const paHpa = hasVal(p.Pa) ? (num(p.Pa) / 0.750061).toFixed(1) : '';
-      s4.push([PT_PLAIN_NAMES[idx], formatPointMMSS(run.duration, idx), idx === 0 ? '0' : p.Vm, p.Pv, p.Ps, dH, p.Tg, p.TmIn, p.TmOut, p.Timp, p.Pa, paHpa, p.Pvac, p.O2, p.CO2, p.COppm]);
+      let dH = '';
+      if (hasVal(p.Pv)) {
+        const m = evalSingleRunPointMetrics(p);
+        if (m.kfPt > 0) dH = m.dHPt.toFixed(2);
+      }
+      const paHpa = hasVal(p.Pa) ? normalizeToHpaNum(p.Pa).toFixed(1) : '';
+      const paMmHg = hasVal(p.Pa) ? (normalizeToHpaNum(p.Pa) * HPA_TO_MMHG).toFixed(1) : '';
+      s4.push([PT_PLAIN_NAMES[idx], formatPointMMSS(run.duration, idx), idx === 0 ? '0' : p.Vm, p.Pv, p.Ps, dH, p.Tg, p.TmIn, p.TmOut, p.Timp, paHpa, paMmHg, p.Pvac, p.O2, p.CO2, p.COppm]);
     });
     if (st.sampleCount > 0) {
-      s4.push(['평균 / 최종', '-', st.dVm.toFixed(1), st.avgPv.toFixed(2), st.avgPs.toFixed(2), st.avgDH.toFixed(2), st.avgTg.toFixed(1), '-', st.avgTm.toFixed(1), st.avgTimp.toFixed(1), st.avgPa.toFixed(1), (st.avgPa / 0.750061).toFixed(1), st.avgPvac.toFixed(1), st.avgO2.toFixed(2), st.avgCO2.toFixed(2), st.avgCO.toFixed(1)]);
+      s4.push(['평균 / 최종', '-', st.dVm.toFixed(1), st.avgPv.toFixed(2), st.avgPs.toFixed(2), st.avgDH.toFixed(2), st.avgTg.toFixed(1), '-', st.avgTm.toFixed(1), st.avgTimp.toFixed(1), st.avgPa.toFixed(1), (st.avgPa * HPA_TO_MMHG).toFixed(1), st.avgPvac.toFixed(1), st.avgO2.toFixed(2), st.avgCO2.toFixed(2), st.avgCO.toFixed(1)]);
     }
   });
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s4), '4_시료채취RawData');
@@ -4472,12 +4665,14 @@ async function exportTemplateXlsmFile() {
     const lenProbeCm = num(document.getElementById('lenProbe')?.value, 200);
     const lenProbeM  = Number((lenProbeCm / 100.0).toFixed(3));
 
-    // 대기압(hPa) 결정:
-    // U20(건식가스미터 위치 대기압) -> STEP 1-1 기온·대기압 GPS/수동 자동조회 값 우선 적용, 미조회 시 STEP 4-1 대기압(prePa)을 hPa로 환산 적용
-    const prePaMmHg = num(document.getElementById('prePa')?.value, 760.0);
-    const dgmPaMmHg = (state.queriedPaMmHg !== null && Number.isFinite(state.queriedPaMmHg)) ? state.queriedPaMmHg : prePaMmHg;
-    const dgmPaHpa  = Number((dgmPaMmHg / 0.750061).toFixed(1));
-    const portPaHpa = Number((prePaMmHg / 0.750061).toFixed(1));
+    // 대기압(hPa) 결정: 앱에서 직접 hPa 단위로 입력받으므로 T20·U20에 확정된 STEP 4-1 대기압(hPa)을 오차 없이 동일 주입
+    // (STEP 4-1 대기압이 비어있을 때만 STEP 1-1 조회기압 hPa 폴백)
+    const rawPrePa = document.getElementById('prePa')?.value;
+    const prePaHpa = hasVal(rawPrePa)
+      ? Number(normalizeToHpaNum(rawPrePa, 1013.2).toFixed(1))
+      : (Number.isFinite(state.queriedPaHpa) ? Number(state.queriedPaHpa.toFixed(1)) : 1013.2);
+    const portPaHpa = prePaHpa;
+    const dgmPaHpa  = prePaHpa;
 
     // 오리피스 계수 △H@: 사전조사!F16 라벨이 '△H@ (20 ℃, 1 atm) : EPA Method 5' 이고 H17 수식이 '=$H$16*(273+20)/273' 이므로
     // 앱에서 제조사 표준상태를 20℃로 두었을 때는 원값 그대로, 0℃ 또는 21.1℃로 두었을 때도 H17(0℃ 환산값)이 정확히 일치하도록 역산 보정값 주입
@@ -4576,10 +4771,20 @@ async function exportTemplateXlsmFile() {
         setCellNumericXml(s10Doc, s10Data, `F${rNum}`, '', emptySt);
       }
     }
+    // O11(이론 노즐식 내 G17->H17 오참조 보정), O14(최종 노즐 채택식 내 $G$17->$O$11 오참조 보정), U17(Y 보정계수 반영)
+    setCellFormulaXml(s10Doc, s10Data, 'O11',
+      '(606.98*사전조사!R25/1000*((사전조사!U25*0.750061)+사전조사!H17/13.6)/(사전조사!I25+273)/사전조사!E9/사전조사!S25/(1-사전조사!D13/100)*(사전조사!K16*(사전조사!F25+273)/((사전조사!T25*0.750061)+사전조사!D25/13.6)/사전조사!C25)^0.5)^0.5',
+      370
+    );
     if (nzCount >= 1) {
       setCellFormulaXml(s10Doc, s10Data, 'O12', `INDEX($F$5:$F$${lastNzRow},MATCH($O$11,$F$5:$F$${lastNzRow},1))`, 378);
       setCellFormulaXml(s10Doc, s10Data, 'O13', `INDEX($F$5:$F$${lastNzRow},MATCH($O$11,$F$5:$F$${lastNzRow},1)+1)`, 378, 'O13');
     }
+    setCellFormulaXml(s10Doc, s10Data, 'O14', 'IF(ABS($O$12-$O$11)<ABS($O$13-$O$11), $O$12, $O$13)', 391);
+    setCellFormulaXml(s10Doc, s10Data, 'U17',
+      '(F25+273)*(0.00346*Q17+(R25*U16/1000)*((U25*0.750061)+E25/13.6)/(I25+273))/(((T25*0.750061)+D25/13.6)*S25*Q25*3.14*(S17/10)^2/4)*16670',
+      1253
+    );
 
     // 4-3) STEP 3 EMA-100.CSV 수분량 테이블 (Q6:U10 및 U11 평균수분량)
     let emaSlice = [];
@@ -4777,9 +4982,9 @@ async function exportTemplateXlsmFile() {
         setPtNum('L', ptData.COppm, 2);
         setPtNum('R', ptData.Pvac, 1);
 
-        // 대기압(S, T열): 지점에 입력된 대기압(mmHg)이 있으면 hPa로 환산하여 기입, 비어있으면 빈칸
+        // 대기압(S, T열): 앱에서 직접 hPa 단위로 입력받으므로 환산 오차 없이 그대로 기입
         if (hasVal(ptData.Pa)) {
-          const ptPaHpa = Number((parseFloat(ptData.Pa) / 0.750061).toFixed(1));
+          const ptPaHpa = Number(normalizeToHpaNum(ptData.Pa).toFixed(1));
           setCellNumericXml(s12Doc, s12Data, `S${curR}`, ptPaHpa);
           setCellNumericXml(s12Doc, s12Data, `T${curR}`, ptPaHpa);
         } else {
@@ -4814,7 +5019,7 @@ async function exportTemplateXlsmFile() {
           setCellFormulaXml(s12Doc, s12Data, `U${curR}`, `Q${hR}*H${hR}/(100-H${hR})*18/22.4`, 1074);
         } else if (k === 3) {
           setCellFormulaXml(s12Doc, s12Data, `U${curR}`,
-            `(E${aR}+273)*(0.00346*U${rm.ptStart}+O${hR}/1000*((T${aR}*0.750061)+D${aR}/13.6)/(H${aR}+273))/((760+C${aR}/13.6)*V${hR}*O${aR}*3.14*(D${hR}/10)^2/4)*16670`,
+            `(E${aR}+273)*(0.00346*U${rm.ptStart}+(O${hR}*사전조사!$U$16/1000)*((T${aR}*0.750061)+D${aR}/13.6)/(H${aR}+273))/(((S${aR}*0.750061)+C${aR}/13.6)*V${hR}*O${aR}*3.14*(D${hR}/10)^2/4)*16670`,
             1074
           );
         } else if (k === 4) {
