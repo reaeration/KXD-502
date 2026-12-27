@@ -2,17 +2,25 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#004098">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="먼지시료채취 (반자동식)">
-<title>먼지시료채취 (반자동식) - KXD-502 [Ver. 2-15]</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="KXD-502 채취">
+<meta name="application-name" content="KXD-502 채취">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<title>먼지시료채취 (반자동식) - KXD-502 [Ver. 2-17]</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif; background: #f1f5f9; color: #0f172a; }
+  html, body { overscroll-behavior-y: contain; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif; background: #f1f5f9; color: #0f172a; padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)); }
+  header.pwa-safe-top { padding-top: env(safe-area-inset-top, 0px); }
   .inp-blue { background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e3a8a; font-weight: 700; border-radius: 0.5rem; transition: border-color 0.15s; }
   .inp-blue:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.18); background: #fff; }
   .box-red { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; font-weight: 800; border-radius: 0.5rem; }
@@ -65,7 +73,7 @@
 <body class="pb-6">
 
 <!-- 상단 고정 헤더 (모바일 줄바꿈 방지) -->
-<header class="sticky top-0 z-40 bg-[#004098] text-white shadow-md">
+<header class="pwa-safe-top sticky top-0 z-40 bg-[#004098] text-white shadow-md">
   <div class="max-w-xl mx-auto px-2.5 py-2 flex items-center justify-between gap-1.5">
     <div class="flex items-center gap-2 min-w-0">
       <div class="w-10 h-9 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 shadow-inner overflow-hidden">
@@ -73,17 +81,18 @@
       </div>
       <div class="min-w-0">
         <h1 class="text-[13.5px] sm:text-sm font-extrabold leading-tight truncate">먼지시료채취 (반자동식)</h1>
-        <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
-          <p class="text-[10px] text-blue-200 font-medium leading-tight truncate">KXD-502 전용</p>
-          <button type="button" id="verHeaderBadge" onclick="openVersionModal()" class="px-1.5 py-0.5 rounded bg-sky-400/25 hover:bg-sky-400/40 border border-sky-300/50 text-amber-200 text-[9.5px] font-extrabold leading-none whitespace-nowrap shrink-0 flex items-center gap-0.5 shadow-sm cursor-pointer" title="버전 및 수정사항 이력 보기">
-            <span id="verHeaderText">Ver. 2-15</span>
+        <div class="flex items-center gap-1 mt-0.5 min-w-0">
+          <p class="text-[10px] text-blue-200 font-medium leading-tight whitespace-nowrap">KXD-502</p>
+          <button type="button" id="verHeaderBadge" onclick="openVersionModal()" class="px-1.5 py-0.5 rounded bg-sky-400/25 hover:bg-sky-400/40 border border-sky-300/50 text-amber-200 text-[9.5px] font-extrabold leading-none whitespace-nowrap shrink-0 flex items-center gap-0.5 shadow-sm cursor-pointer" title="버전 및 앱 설치 안내 보기">
+            <span id="verHeaderText">Ver. 2-17</span>
             <span class="text-[8.5px] opacity-90">ⓘ</span>
           </button>
+          <span id="autoSaveBadge" class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-300/40 text-emerald-100 text-[9px] font-bold leading-none whitespace-nowrap shrink-0">자동저장</span>
         </div>
       </div>
     </div>
     <div class="flex items-center gap-1 shrink-0">
-      <span id="autoSaveBadge" class="px-1.5 py-1 rounded bg-emerald-500/20 border border-emerald-300/40 text-emerald-100 text-[10px] font-bold whitespace-nowrap">자동저장</span>
+      <button type="button" id="wakeLockBtn" onclick="toggleWakeLock()" class="px-1.5 py-1 rounded bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold whitespace-nowrap" title="현장 측정 중 화면 자동 꺼짐 방지">☀️유지</button>
       <label class="px-2 py-1 rounded bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold whitespace-nowrap cursor-pointer">
         불러오기
         <input type="file" id="jsonImportInput" accept=".json" class="hidden" onchange="importJsonFile(event)">
@@ -119,7 +128,30 @@
   </nav>
 </header>
 
-<main class="max-w-xl mx-auto px-2.5 pt-3 space-y-3">
+<main class="max-w-xl mx-auto px-2.5 pt-2.5 space-y-2.5">
+
+  <!-- 새 버전 서비스 워커 감지 시 원클릭 업데이트 알림 배너 -->
+  <div id="pwaUpdateBanner" class="hidden p-2.5 rounded-xl bg-amber-50 border-2 border-amber-400 shadow-sm flex items-center justify-between gap-2">
+    <div class="text-[11px] font-extrabold text-amber-950 leading-snug">
+      🔄 새로운 앱 업데이트가 배포되었습니다.
+    </div>
+    <button type="button" onclick="applyPwaUpdate()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-black whitespace-nowrap shrink-0 shadow-sm">지금 업데이트</button>
+  </div>
+
+  <!-- 브라우저 접속 시 정식 설치형 앱(PWA) 설치 안내 바 (앱으로 설치 후 실행 시 자동 숨김) -->
+  <div id="pwaInstallBanner" class="hidden px-2.5 py-2 rounded-xl bg-gradient-to-r from-[#004098] to-blue-700 text-white shadow-sm flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="text-base leading-none shrink-0">📲</span>
+      <div class="min-w-0">
+        <div class="text-[11px] font-extrabold leading-tight truncate">전용 앱으로 홈 화면에 설치</div>
+        <div class="text-[9.5px] text-blue-100 font-medium leading-tight truncate">주소창 없는 전체화면 · 오프라인 현장 구동 지원</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-1 shrink-0">
+      <button type="button" onclick="handlePwaInstallClick()" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-[10.5px] font-black whitespace-nowrap shadow-sm">앱 설치</button>
+      <button type="button" onclick="dismissPwaInstallBanner()" class="w-6 h-6 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-black flex items-center justify-center" aria-label="설치 배너 닫기">✕</button>
+    </div>
+  </div>
 
   <!-- ==================== STEP 1 : 기본입력사항 ==================== -->
   <section id="stepSec1">
@@ -193,7 +225,7 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-0.5">기온 (℃)</label>
-          <input type="number" step="0.1" id="ambientTemp" placeholder="20.0" onchange="fmtInput(this,1); onFieldChange();" class="inp-blue ctrl-h w-full px-2.5">
+          <input type="number" step="0.1" id="ambientTemp" placeholder="20.0" oninput="recalcAll()" onchange="fmtInput(this,1); recalcAll();" class="inp-blue ctrl-h w-full px-2.5">
         </div>
       </div>
 
@@ -221,7 +253,7 @@
           <span id="queriedPressureText" class="text-xs font-extrabold text-slate-800">- hPa (- mmHg)</span>
         </div>
         <button type="button" onclick="applyQueriedPressureToPre()" class="w-full py-2 px-3 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold shadow-sm">
-          사전조사에서의 대기압으로 적용
+          사전조사 DGM 대기압(Pa,DGM)으로 적용
         </button>
       </div>
     </div>
@@ -429,6 +461,16 @@
         <label class="block text-xs font-bold text-slate-700 mb-0.5">플렌지 끝단에서 내벽까지 줄자로 측정하는 길이 (cm)</label>
         <input type="number" step="0.1" id="lenInner" value="25.0" oninput="calcTraversePoints()" onchange="fmtInput(this,1)" class="inp-blue w-full px-3 py-1.5 text-sm">
       </div>
+      <div class="pt-1 border-t border-slate-100">
+        <div class="flex items-center justify-between gap-1 mb-0.5">
+          <label class="text-xs font-bold text-slate-700">측정공 상대 높이차 △h = h<sub class="sub2">port</sub> − h<sub class="sub2">DGM</sub> (m)</label>
+          <span class="text-[10px] font-bold text-blue-700 whitespace-nowrap">기압환산 · 공용DB 연동</span>
+        </div>
+        <div class="inp-blue-wrap w-full px-3 py-1.5">
+          <input type="number" step="0.1" id="s2PortDeltaH" value="0.0" placeholder="0.0" oninput="onDeltaHInput(this.value, 's2')" onchange="fmtDeltaHInputs()" class="inp-bare text-sm text-left">
+          <span class="unit-tag !text-xs">m</span>
+        </div>
+      </div>
 
       <!-- 사업장·굴뚝별 측정점 사전인자 저장/불러오기 (프로브 길이 제외) -->
       <div class="p-2 rounded-lg bg-blue-50/70 border border-blue-200 space-y-1.5">
@@ -606,7 +648,7 @@
         </div>
       </div>
 
-      <!-- 2행: 배출가스 온도 / 대기압 -->
+      <!-- 2행: 배출가스 온도 / 하부 DGM 위치 대기압 (Pa,DGM) -->
       <div class="grid grid-cols-2 gap-2">
         <div>
           <label class="block text-[11px] font-bold text-slate-700 mb-0.5">배출가스 온도 (Tg)</label>
@@ -617,13 +659,65 @@
         </div>
         <div>
           <div class="flex items-center justify-between gap-1 mb-0.5">
-            <label class="text-[11px] font-bold text-slate-700 whitespace-nowrap">대기압 (Pa)</label>
-            <span id="prePaAutoTag" class="hidden text-[9.5px] font-extrabold text-emerald-600 whitespace-nowrap">✓조회된 현지기압 적용</span>
+            <label class="text-[10.5px] font-bold text-slate-700 tracking-tight whitespace-nowrap">DGM 대기압 (Pa<sub class="sub2">DGM</sub>)</label>
+            <span id="prePaAutoTag" class="hidden text-[9px] font-extrabold text-emerald-600 whitespace-nowrap">✓조회기압</span>
           </div>
           <div id="prePaWrap" class="inp-blue-wrap w-full h-[29px] px-2">
             <input type="number" step="0.1" id="prePa" value="1014.0" placeholder="1013.2" oninput="onPrePaManualEdit()" onchange="fmtInput(this,1)" class="inp-bare text-xs text-right">
             <span id="prePaUnit" class="unit-tag">hPa</span>
           </div>
+        </div>
+      </div>
+
+      <!-- 2-B행: 상대 높이차(△h) & 상부 측정공 대기압(Pa,port) 정수역학 자동환산 / 실측직접 전환 -->
+      <div class="relative p-2 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <div class="flex items-center justify-between gap-1 mb-0.5">
+              <label class="text-[10.5px] font-bold text-slate-700 tracking-tight whitespace-nowrap">상대 높이차 (△h)</label>
+              <button type="button"
+                onclick="togglePopHelp('baroDeltaHHelpBox', event)"
+                onmouseenter="hoverPopHelp('baroDeltaHHelpBox', true)"
+                onmouseleave="hoverPopHelp('baroDeltaHHelpBox', false)"
+                class="w-4 h-4 rounded-full bg-blue-600 text-white text-[10px] font-black flex items-center justify-center leading-none shrink-0"
+                title="기압고도 환산식 및 적용 예외·주의사항">!</button>
+            </div>
+            <div class="inp-blue-wrap w-full h-[29px] pl-2 pr-0 overflow-hidden">
+              <input type="number" step="0.1" id="portDeltaH" value="0.0" placeholder="0.0" oninput="onDeltaHInput(this.value, 's4')" onchange="fmtDeltaHInputs()" class="inp-bare text-xs text-right">
+              <span class="unit-tag mr-1">m</span>
+              <div class="spin-col" oncontextmenu="return false;">
+                <button type="button" tabindex="-1" onclick="stepPortDeltaH(1)" aria-label="1m 증가">▲</button>
+                <button type="button" tabindex="-1" onclick="stepPortDeltaH(-1)" aria-label="1m 감소">▼</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between gap-1 mb-0.5">
+              <label class="text-[10.5px] font-bold text-red-800 tracking-tight whitespace-nowrap" id="prePortPaLabel">측정공 대기압 (Pa<sub class="sub2">port</sub>)</label>
+              <button type="button" id="portPaModeBtn" onclick="togglePortPaManualMode()" class="px-1.5 py-0.5 rounded bg-red-100 hover:bg-red-200 border border-red-300 text-red-900 text-[8.5px] font-extrabold leading-none whitespace-nowrap shrink-0">자동환산</button>
+            </div>
+            <div id="prePortPaAutoBox" class="box-red w-full h-[29px] px-2 flex items-center justify-between">
+              <span id="prePortPaDiffTag" class="text-[9px] font-bold text-red-700/85 whitespace-nowrap">△h=0</span>
+              <div class="flex items-center">
+                <span id="prePortPaText" class="text-xs font-extrabold leading-none">1014.0</span>
+                <span class="unit-tag !text-red-800/80">hPa</span>
+              </div>
+            </div>
+            <div id="prePortPaManualWrap" class="hidden inp-blue-wrap w-full h-[29px] px-2">
+              <input type="number" step="0.1" id="prePortPaManual" value="1014.0" placeholder="1013.2" oninput="recalcAll()" onchange="fmtInput(this,1); recalcAll();" class="inp-bare text-xs text-right">
+              <span class="unit-tag">hPa</span>
+            </div>
+          </div>
+        </div>
+        <div id="baroFormulaHint" class="text-[9.5px] font-semibold text-slate-500 leading-tight flex items-center justify-between gap-1">
+          <span class="truncate">정수역학식: Pa<sub class="sub2">port</sub> = Pa<sub class="sub2">DGM</sub>·exp(−0.03416·△h / (273.15+T))</span>
+          <span id="baroTempUsedTag" class="font-bold text-blue-800 whitespace-nowrap shrink-0">외기 T=20.0℃</span>
+        </div>
+        <div id="baroDeltaHHelpBox" class="hidden absolute left-0 right-0 top-full mt-1 p-2.5 rounded-xl bg-slate-900 text-white text-[10.5px] leading-relaxed shadow-2xl z-40 space-y-1">
+          <div class="font-extrabold text-amber-300">📌 기압고도 공식 적용 기준 및 예외·주의 단서</div>
+          <div>• <strong>△h 정의</strong> : 지상이 아닌 <strong>DGM 설치 위치 대비 측정공의 상대 수직 높이차(h<sub>port</sub> − h<sub>DGM</sub>)</strong>를 입력합니다 (예: 3층 옥상 12m에 DGM 거치, 32m 측정공이면 △h = 20m).</div>
+          <div>• <strong>수분측정기 Cell Pressure 주의</strong> : 흡인 중 CSV의 Cell Pressure는 필터 부압과 굴뚝 정압(Ps)이 이미 반영된 셀 내부 압력이므로 측정공 대기압으로 쓰면 정압이 이중 차감됩니다.</div>
+          <div>• <strong>예외 → [실측직접] 전환 권장</strong> : ① 산중턱·경사지 부지(GPS 격자고도 오차 시 하부 휴대용 기압계 실측값 입력) ② DGM이 밀폐 보일러실(공조 음·양압) 내부에 설치된 경우 ③ 강풍 후류 또는 법정 숙련도·정도관리 상·하부 직접 실측 요구 현장.</div>
         </div>
       </div>
 
@@ -755,6 +849,17 @@
       <div class="border-b border-slate-100 pb-1.5">
         <div class="text-[10.5px] font-extrabold text-red-700 leading-none mb-0.5">STEP 4-2</div>
         <h2 class="text-sm font-extrabold text-slate-800 leading-tight">계산 결과</h2>
+      </div>
+
+      <div class="box-red p-2.5 flex items-center justify-between gap-2">
+        <div>
+          <div class="text-[10px] text-red-700 font-bold">측정공 대기압 (Pa<sub class="sub2">port</sub>)</div>
+          <div id="resPaPort" class="text-xs font-black mt-0.5">1014.0 hPa (760.6 mmHg)</div>
+        </div>
+        <div class="text-right border-l border-red-200 pl-2.5">
+          <div class="text-[10px] text-red-700 font-bold">DGM 대기압 (Pa'<sub class="sub2">DGM</sub>)</div>
+          <div id="resPaDgm" class="text-xs font-black mt-0.5">1014.0 hPa (760.6 mmHg)</div>
+        </div>
       </div>
 
       <div class="grid grid-cols-2 gap-2">
@@ -988,12 +1093,26 @@
           </div>
         </div>
 
-        <!-- 별도 오리피스 차압 (△H) 빨간색 자동계산 박스 (1행 바로 위 배치) -->
-        <div class="box-red px-3 h-[32px] flex items-center justify-between">
-          <span class="text-xs font-extrabold text-red-900">오리피스 차압 (△H)</span>
-          <div class="flex items-center h-full">
-            <span id="ptDeltaHBox" class="text-sm font-black text-red-900 leading-none">-</span>
-            <span class="unit-tag !text-red-800/80">mmH<sub class="sub2">2</sub>O</span>
+        <!-- 상단 자동계산/실측 요약 바: 오리피스 차압(△H) & 측정공 대기압(Pa,port) -->
+        <div class="grid grid-cols-2 gap-1.5">
+          <div class="box-red px-2.5 h-[32px] flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-red-900 whitespace-nowrap">오리피스 (△H)</span>
+            <div class="flex items-center h-full">
+              <span id="ptDeltaHBox" class="text-xs sm:text-sm font-black text-red-900 leading-none">-</span>
+              <span class="unit-tag !text-[9px] !text-red-800/80">mmH<sub class="sub2">2</sub>O</span>
+            </div>
+          </div>
+          <div id="ptPaPortAutoWrap" class="box-red px-2.5 h-[32px] flex items-center justify-between" title="DGM 대기압과 상대 높이차(△h)로부터 자동 환산된 측정공 대기압">
+            <span class="text-[10.5px] font-extrabold text-red-900 whitespace-nowrap">측정공 Pa<sub class="sub2">port</sub></span>
+            <div class="flex items-center h-full">
+              <span id="ptPaPortBox" class="text-xs sm:text-sm font-black text-red-900 leading-none">-</span>
+              <span class="unit-tag !text-[9px] !text-red-800/80">hPa</span>
+            </div>
+          </div>
+          <div id="ptPaPortManualWrap" class="hidden inp-blue-wrap px-2 h-[32px] justify-between" title="실측직접 모드: 지점별 측정공 실측 대기압 직접 입력 (비워두면 사전조사 상·하부 압력차 자동 반영)">
+            <span class="text-[10px] font-extrabold text-blue-900 whitespace-nowrap mr-1">측정공실측</span>
+            <input type="number" step="0.1" id="ptPaPortInput" placeholder="자동" oninput="saveActivePointField('PaPort', this.value)" onchange="fmtInput(this,1)" class="inp-bare text-xs text-right">
+            <span class="unit-tag !text-[9px]">hPa</span>
           </div>
         </div>
 
@@ -1078,7 +1197,7 @@
             </div>
           </div>
           <div>
-            <label class="block text-[10.5px] font-bold text-slate-700 mb-1 truncate">대기압</label>
+            <label class="block text-[10.5px] font-bold text-slate-700 mb-1 truncate">DGM 대기압</label>
             <div class="inp-blue-wrap w-full h-[32px] pl-1 pr-0 overflow-hidden">
               <input type="number" step="0.1" id="ptPa" placeholder="1013.0" oninput="saveActivePointField('Pa', this.value)" onchange="fmtInput(this,1)" class="inp-bare text-[11.5px] sm:text-xs text-right">
               <span class="unit-tag !text-[8.5px] mr-1">hPa</span>
@@ -1164,7 +1283,8 @@
                 <th class="py-1.5 px-2">Tg (℃)</th>
                 <th class="py-1.5 px-2">Tm_in / Tm_out (℃)</th>
                 <th class="py-1.5 px-2">T_imp (℃)</th>
-                <th class="py-1.5 px-2">Pa (hPa)</th>
+                <th class="py-1.5 px-2">Pa,port (hPa)</th>
+                <th class="py-1.5 px-2">Pa,DGM (hPa)</th>
                 <th class="py-1.5 px-2">P_vac (mmHg)</th>
                 <th class="py-1.5 px-2">O₂ (%)</th>
                 <th class="py-1.5 px-2">CO₂ (%)</th>
@@ -1359,16 +1479,24 @@
       <button type="button" onclick="toggleModal('versionModal', false)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm flex items-center justify-center">✕</button>
     </div>
 
-    <!-- 현재 적용 버전 요약 카드 -->
-    <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-between gap-2 shrink-0">
-      <div>
-        <div class="text-[10px] font-extrabold text-blue-700">현재 적용 중인 버전</div>
-        <div id="verModalCurrentTitle" class="text-sm font-black text-[#004098]">Ver. 2-15</div>
+    <!-- 현재 적용 버전 및 PWA 실행 모드 요약 카드 -->
+    <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 space-y-2 shrink-0">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <div class="text-[10px] font-extrabold text-blue-700">현재 적용 중인 버전</div>
+          <div class="flex items-center gap-1.5">
+            <div id="verModalCurrentTitle" class="text-sm font-black text-[#004098]">Ver. 2-17</div>
+            <span id="pwaModeStatusChip" class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[9.5px] font-extrabold">웹 브라우저 모드</span>
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="text-[10px] font-bold text-slate-500">최종 업데이트</div>
+          <div id="verModalCurrentDate" class="text-xs font-extrabold text-slate-800">2026. 12. 28.</div>
+        </div>
       </div>
-      <div class="text-right">
-        <div class="text-[10px] font-bold text-slate-500">최종 업데이트</div>
-        <div id="verModalCurrentDate" class="text-xs font-extrabold text-slate-800">2026. 12. 17.</div>
-      </div>
+      <button type="button" id="verModalInstallBtn" onclick="toggleModal('versionModal', false); handlePwaInstallClick();" class="w-full py-1.5 px-2.5 rounded-lg bg-[#004098] hover:bg-blue-800 text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 shadow-sm">
+        <span>📲 스마트폰·PC 전용 앱으로 설치하기</span>
+      </button>
     </div>
 
     <!-- 버전별 상세 수정사항 타임라인 -->
@@ -1381,6 +1509,35 @@
   </div>
 </div>
 
+<!-- 기기별 정식 앱(PWA) 설치 안내 모달 -->
+<div id="pwaGuideModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3.5">
+  <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-2xl space-y-3">
+    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+      <div class="flex items-center gap-2">
+        <img src="./icon-192.png" onerror="this.style.display='none'" alt="앱 아이콘" class="w-8 h-8 rounded-lg border border-slate-200">
+        <div>
+          <h3 class="text-sm font-black text-slate-800">📲 전용 앱 설치 방법</h3>
+          <p class="text-[10px] text-slate-500 font-semibold">APK 빌드 없이 정식 앱(PWA)으로 즉시 설치</p>
+        </div>
+      </div>
+      <button type="button" onclick="toggleModal('pwaGuideModal', false)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-sm flex items-center justify-center">✕</button>
+    </div>
+
+    <div id="pwaGuideDynamicBody" class="space-y-2 text-xs text-slate-700 leading-relaxed"></div>
+
+    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[10.5px] text-slate-600 space-y-1 leading-snug">
+      <div class="font-extrabold text-slate-800">✓ 전용 앱 설치 시 장점</div>
+      <div>• 주소창 없는 <strong>전체 화면 네이티브 앱</strong>으로 홈 화면·앱 서랍에 등록</div>
+      <div>• 굴뚝 작업대 등 <strong>통신 음영구역(오프라인)</strong>에서도 계산 및 엑셀(.xlsm) 생성 100% 동작</div>
+      <div>• GitHub 저장소 업데이트 시 재설치 없이 <strong>최신 버전 자동 반영</strong></div>
+    </div>
+
+    <div class="pt-1 text-right">
+      <button type="button" onclick="toggleModal('pwaGuideModal', false)" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold">확인</button>
+    </div>
+  </div>
+</div>
+
 <!-- 토스트 알림 -->
 <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-lg whitespace-nowrap"></div>
 
@@ -1389,8 +1546,8 @@
  * 추후 기능 수정 후 GitHub(index.html) 덮어쓰기 시 아래 APP_VERSION과 VERSION_HISTORY 최상단에
  * 새 항목만 추가하면 상단 배지, 브라우저 제목, 개정 이력 팝업, 내보내기 파일에 자동 반영됩니다.
  * ==================================================================================== */
-const APP_VERSION = 'Ver. 2-15';
-const APP_UPDATED_DATE = '2026. 12. 17.';
+const APP_VERSION = 'Ver. 2-17';
+const APP_UPDATED_DATE = '2026. 12. 28.';
 
 /* [팀 공용 굴뚝·측정점 DB 기본 내장 완료 (ktl-sharebase)]
  * 모든 동료가 별도 설정 없이 앱 접속 즉시 동일한 공용 측정점 DB에 실시간 자동 연결됩니다. */
@@ -1398,6 +1555,28 @@ const DEFAULT_FIREBASE_DB_URL = 'https://ktl-sharebase-default-rtdb.asia-southea
 const DEFAULT_FIREBASE_ROOM   = 'ktl_kxd502_stacks';
 
 const VERSION_HISTORY = [
+  {
+    ver: 'Ver. 2-17',
+    date: '2026. 12. 28.',
+    summary: '상·하부 상대 높이차(△h) 기반 측정공 대기압(Pa,port) 정수역학 자동 환산 및 엑셀 상·하부 대기압 분리 정합',
+    changes: [
+      'DGM 위치 대기압(Pa,DGM), 외기온도(T), 상대 수직 높이차(△h = h_port − h_DGM)로부터 정수역학 지수식 Pa,port = Pa,DGM × exp(−0.03416·△h / (273.15 + T)) 자동 환산 엔진 탑재',
+      'STEP 2-1 및 팀 공용 굴뚝 DB(ktl-sharebase)에 굴뚝별 기본 측정공 상대 높이차(△h) 함께 저장·불러오기 연동 (STEP 4-1과 실시간 양방향 동기화)',
+      'STEP 4-1 및 STEP 5에서 [자동환산 ⇄ 실측직접] 전환 모드 지원 및 기압고도 공식 예외·주의 단서(격자고도·밀폐공조실·수분측정기 Cell Pressure 구분 등) 안내 팝오버 추가',
+      '공식 양식(.xlsm) 내보내기 시 사전조사(T20 측정공 / U20 DGM) 및 RAW DATA(S열 측정공 / T열 DGM) 대기압 분리 기입과 K-Factor 압력비(Pg / Pm) 셀 참조 정밀 보정'
+    ]
+  },
+  {
+    ver: 'Ver. 2-16',
+    date: '2026. 12. 27.',
+    summary: '무빌드 정식 설치형 앱(PWA: manifest.json + sw.js) 전환, 오프라인 완전 구동 및 화면 꺼짐 방지(Wake Lock) 탑재',
+    changes: [
+      '정식 manifest.json 및 고해상도 아이콘 4종(192/512/Maskable/iOS) 분리 구성으로 Android WebAPK 및 iOS 홈 화면 독립 앱(Standalone) 설치 지원',
+      '서비스 워커(sw.js) 탑재: HTML 네트워크 우선(이전 버전 캐시 고착 방지) + 외부 라이브러리(Tailwind·SheetJS·JSZip) 오프라인 캐싱으로 통신 음영구역 현장 100% 구동',
+      '원클릭 [앱 설치] 배너 및 기기별(Android·iOS·인앱 브라우저) 맞춤 설치 가이드 모달, 백그라운드 새 버전 감지 시 [지금 업데이트] 알림 배너 구현',
+      '시료채취 현장 연속 관찰 기록 중 스마트폰 화면 자동 꺼짐을 막는 [☀️유지] (Screen Wake Lock) 토글 및 홈 화면 아이콘 길게 누르기 단축 메뉴(STEP 4·5 직행) 추가'
+    ]
+  },
   {
     ver: 'Ver. 2-15',
     date: '2026. 12. 17.',
@@ -1623,9 +1802,11 @@ let state = {
   queriedPaHpa: null,
   queriedPaMmHg: null,
   prePaFromWeather: false,
+  portPaManualMode: false,
   calc: {
-    dHAtZero: 51.62, md: 29.43, mw: 27.55, pg: 760.25, tm: 23.0,
-    cp: 0.849, vs: 10.84, dnIdeal: 7.10, dnAdopted: 7.18, kf: 3.65, dH: 23.01, iFactor: 97.7
+    dHAtZero: 51.62, md: 29.43, mw: 27.55, pg: 760.25, pgHpa: 1013.6,
+    paDgmHpa: 1014.0, paDgmMmHg: 760.56, paPortHpa: 1014.0, paPortMmHg: 760.56, deltaHM: 0.0,
+    tm: 23.0, cp: 0.849, vs: 10.84, dnIdeal: 7.10, dnAdopted: 7.18, kf: 3.65, dH: 23.01, iFactor: 97.7
   },
   activeRun: 0,
   activePoint: 0,
@@ -1633,7 +1814,7 @@ let state = {
 };
 
 function createEmptyPoint() {
-  return { Vm: '', Pv: '', Ps: '', Tg: '', TmIn: '', TmOut: '', Timp: '', Pa: '', Pvac: '', O2: '', CO2: '', COppm: '' };
+  return { Vm: '', Pv: '', Ps: '', Tg: '', TmIn: '', TmOut: '', Timp: '', Pa: '', PaPort: '', Pvac: '', O2: '', CO2: '', COppm: '' };
 }
 function createEmptyRun(dur, st) {
   const pts = [createEmptyPoint(), createEmptyPoint(), createEmptyPoint(), createEmptyPoint(), createEmptyPoint()];
@@ -1655,6 +1836,94 @@ function normalizeToHpaStr(v) {
   if (!hasVal(v)) return v;
   const n = parseFloat(v);
   return (n >= 600 && n <= 850) ? (n / HPA_TO_MMHG).toFixed(1) : String(v);
+}
+
+/* 정수역학 기압고도 공식: Pa,port = Pa,DGM * exp(-0.03416 * Δh / (273.15 + T)) */
+function getAmbientTempForBaro() {
+  const raw = document.getElementById('ambientTemp')?.value;
+  if (hasVal(raw)) return { tempC: parseFloat(raw), isFallback: false };
+  return { tempC: 20.0, isFallback: true };
+}
+function calcHydrostaticPortPaHpa(paDgmHpa, deltaHM, tempC) {
+  const p0 = Number.isFinite(paDgmHpa) && paDgmHpa > 0 ? paDgmHpa : 1013.2;
+  const dh = Number.isFinite(deltaHM) ? deltaHM : 0.0;
+  if (Math.abs(dh) < 1e-6) return Number(p0.toFixed(1));
+  const tk = Math.max(180.0, 273.15 + (Number.isFinite(tempC) ? tempC : 20.0));
+  const pPort = p0 * Math.exp((-0.03416 * dh) / tk);
+  return Number(pPort.toFixed(1));
+}
+function getPortDeltaHM() {
+  const el = document.getElementById('portDeltaH') || document.getElementById('s2PortDeltaH');
+  return el && hasVal(el.value) ? parseFloat(el.value) : 0.0;
+}
+function onDeltaHInput(val, source) {
+  const s2El = document.getElementById('s2PortDeltaH');
+  const s4El = document.getElementById('portDeltaH');
+  if (source !== 's2' && s2El) s2El.value = val;
+  if (source !== 's4' && s4El) s4El.value = val;
+  updateStackTargetPreview();
+  recalcAll();
+}
+function fmtDeltaHInputs() {
+  const dh = Number(getPortDeltaHM().toFixed(1));
+  const s2El = document.getElementById('s2PortDeltaH');
+  const s4El = document.getElementById('portDeltaH');
+  if (s2El) s2El.value = dh.toFixed(1);
+  if (s4El) s4El.value = dh.toFixed(1);
+  recalcAll();
+}
+function stepPortDeltaH(deltaM) {
+  const cur = getPortDeltaHM();
+  const next = Math.round((cur + deltaM) * 10) / 10;
+  const s = next.toFixed(1);
+  const s2El = document.getElementById('s2PortDeltaH');
+  const s4El = document.getElementById('portDeltaH');
+  if (s2El) s2El.value = s;
+  if (s4El) s4El.value = s;
+  updateStackTargetPreview();
+  recalcAll();
+}
+function syncPortPaModeUI() {
+  const manual = !!state.portPaManualMode;
+  const btn = document.getElementById('portPaModeBtn');
+  const lbl = document.getElementById('prePortPaLabel');
+  const autoBox = document.getElementById('prePortPaAutoBox');
+  const manWrap = document.getElementById('prePortPaManualWrap');
+  if (btn) {
+    if (manual) {
+      btn.textContent = '실측직접';
+      btn.className = 'px-1.5 py-0.5 rounded bg-blue-600 hover:bg-blue-700 border border-blue-700 text-white text-[8.5px] font-extrabold leading-none whitespace-nowrap shrink-0';
+    } else {
+      btn.textContent = '자동환산';
+      btn.className = 'px-1.5 py-0.5 rounded bg-red-100 hover:bg-red-200 border border-red-300 text-red-900 text-[8.5px] font-extrabold leading-none whitespace-nowrap shrink-0';
+    }
+  }
+  if (lbl) {
+    lbl.className = manual
+      ? 'text-[10.5px] font-bold text-blue-900 tracking-tight whitespace-nowrap'
+      : 'text-[10.5px] font-bold text-red-800 tracking-tight whitespace-nowrap';
+  }
+  if (autoBox) autoBox.classList.toggle('hidden', manual);
+  if (manWrap) manWrap.classList.toggle('hidden', !manual);
+
+  const s5Auto = document.getElementById('ptPaPortAutoWrap');
+  const s5Man = document.getElementById('ptPaPortManualWrap');
+  if (s5Auto) s5Auto.classList.toggle('hidden', manual);
+  if (s5Man) s5Man.classList.toggle('hidden', !manual);
+}
+function togglePortPaManualMode() {
+  state.portPaManualMode = !state.portPaManualMode;
+  if (state.portPaManualMode) {
+    const manEl = document.getElementById('prePortPaManual');
+    if (manEl && !hasVal(manEl.value)) {
+      manEl.value = (state.calc.paPortHpa || 1013.2).toFixed(1);
+    }
+    showToast('측정공 대기압 [실측직접] 입력 모드로 전환되었습니다.');
+  } else {
+    showToast('측정공 대기압 [△h 자동환산] 모드로 전환되었습니다.');
+  }
+  syncPortPaModeUI();
+  recalcAll();
 }
 function fmtInput(el, dec) { if (el && hasVal(el.value)) el.value = parseFloat(el.value).toFixed(dec); }
 function showToast(msg) {
@@ -1776,52 +2045,307 @@ function diffDays(targetStr, baseStr) {
   return Math.round((new Date(y1, m1 - 1, d1) - new Date(y2, m2 - 1, d2)) / 86400000);
 }
 
-function injectKtlPwa() {
+/* ==================== 3-B. 정식 설치형 PWA(Service Worker · WebAPK 설치 · 오프라인 · 화면유지) 엔진 ==================== */
+let _deferredInstallPrompt = null;
+let _waitingServiceWorker = null;
+let _swRefreshing = false;
+let _wakeLockSentinel = null;
+let _wakeLockWanted = false;
+const KEY_PWA_BANNER_HIDE = 'ktl_kxd502_pwa_banner_dismissed_session';
+
+function isStandaloneAppMode() {
+  return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+         (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) ||
+         window.navigator.standalone === true;
+}
+
+function syncPwaModeUI() {
+  const standalone = isStandaloneAppMode();
+  const banner = document.getElementById('pwaInstallBanner');
+  const chip = document.getElementById('pwaModeStatusChip');
+  const modalBtn = document.getElementById('verModalInstallBtn');
+
+  if (chip) {
+    if (standalone) {
+      chip.textContent = '✓ 전용 앱 실행 중';
+      chip.className = 'px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9.5px] font-extrabold';
+    } else {
+      chip.textContent = '웹 브라우저 모드';
+      chip.className = 'px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[9.5px] font-extrabold';
+    }
+  }
+
+  if (modalBtn) {
+    modalBtn.classList.toggle('hidden', standalone);
+  }
+
+  if (banner) {
+    let dismissed = false;
+    try { dismissed = sessionStorage.getItem(KEY_PWA_BANNER_HIDE) === '1'; } catch (e) {}
+    const shouldShow = !standalone && !dismissed;
+    banner.classList.toggle('hidden', !shouldShow);
+  }
+}
+
+function dismissPwaInstallBanner() {
+  try { sessionStorage.setItem(KEY_PWA_BANNER_HIDE, '1'); } catch (e) {}
+  const banner = document.getElementById('pwaInstallBanner');
+  if (banner) banner.classList.add('hidden');
+}
+
+async function handlePwaInstallClick() {
+  if (isStandaloneAppMode()) {
+    showToast('이미 전용 앱 모드로 설치되어 실행 중입니다.');
+    return;
+  }
+  if (_deferredInstallPrompt) {
+    try {
+      _deferredInstallPrompt.prompt();
+      const choice = await _deferredInstallPrompt.userChoice;
+      _deferredInstallPrompt = null;
+      if (choice && choice.outcome === 'accepted') {
+        showToast('📲 홈 화면에 전용 앱 설치를 시작합니다.');
+        dismissPwaInstallBanner();
+      }
+      return;
+    } catch (err) {
+      _deferredInstallPrompt = null;
+    }
+  }
+  openPwaGuideModal();
+}
+
+function openPwaGuideModal() {
+  const body = document.getElementById('pwaGuideDynamicBody');
+  if (!body) return;
+
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isInApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line|DaumApps|everytimeApp/i.test(ua);
+  const isLocalFile = window.location.protocol === 'file:' || window.location.protocol === 'content:';
+  const isSamsung = /SamsungBrowser/i.test(ua);
+
+  let htmlContent = '';
+  if (isLocalFile) {
+    htmlContent = `
+      <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 space-y-1.5">
+        <div class="font-extrabold text-amber-900">⚠️ 현재 로컬 파일(file://)로 열려 있습니다</div>
+        <div class="text-[11px] text-amber-950">정식 설치형 앱(PWA)은 <strong>GitHub Pages(HTTPS 주소)</strong>에 배포된 링크로 접속할 때 활성화됩니다.</div>
+        <div class="text-[10.5px] text-slate-700 pt-1 border-t border-amber-200">
+          1. 배포 패키지의 파일(<code>index.html</code>, <code>manifest.json</code>, <code>sw.js</code>, 아이콘 4종)을 GitHub 저장소에 업로드<br>
+          2. 생성된 <code>https://...github.io/...</code> 주소로 접속 후 <strong>[앱 설치]</strong> 터치
+        </div>
+      </div>
+    `;
+  } else if (isInApp) {
+    htmlContent = `
+      <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300 space-y-1.5">
+        <div class="font-extrabold text-amber-900">⚠️ 메신저 인앱 브라우저에서는 바로 설치할 수 없습니다</div>
+        <div class="text-[11px] text-amber-950">
+          1. 화면 우측 하단 또는 상단의 <strong>[⋮] / [⋯] 메뉴</strong>를 누릅니다.<br>
+          2. <strong>[다른 브라우저로 열기]</strong> (${isIOS ? 'Safari' : 'Chrome 또는 삼성 인터넷'})를 선택합니다.<br>
+          3. 외부 브라우저가 열리면 상단 <strong>[앱 설치]</strong> 버튼을 눌러 설치해 주세요.
+        </div>
+      </div>
+    `;
+  } else if (isIOS) {
+    htmlContent = `
+      <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1.5">
+        <div class="font-extrabold text-blue-900">🍎 iPhone / iPad (Safari) 설치 순서</div>
+        <ol class="list-decimal list-inside space-y-1 text-[11px] font-semibold text-slate-800">
+          <li>Safari 하단 중앙의 <strong>공유 버튼 [⬆️]</strong>을 터치합니다.</li>
+          <li>메뉴를 위로 올려 <strong>[홈 화면에 추가 ➕]</strong>를 선택합니다.</li>
+          <li>우측 상단 <strong>[추가]</strong>를 누르면 홈 화면에 공식 KTL 아이콘 앱이 생성됩니다.</li>
+        </ol>
+      </div>
+    `;
+  } else if (isSamsung) {
+    htmlContent = `
+      <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1.5">
+        <div class="font-extrabold text-blue-900">📱 갤럭시 (삼성 인터넷) 설치 순서</div>
+        <ol class="list-decimal list-inside space-y-1 text-[11px] font-semibold text-slate-800">
+          <li>주소창 우측의 <strong>[⬇️ 앱 다운로드]</strong> 아이콘 또는 우측 하단 <strong>[≡] 메뉴</strong>를 누릅니다.</li>
+          <li><strong>[현재 페이지 추가] → [홈 화면]</strong> (또는 <strong>[앱 설치]</strong>)을 선택합니다.</li>
+          <li>설치 완료 후 앱 서랍에서 전용 앱으로 바로 실행할 수 있습니다.</li>
+        </ol>
+      </div>
+    `;
+  } else {
+    htmlContent = `
+      <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 space-y-1.5">
+        <div class="font-extrabold text-blue-900">📲 Android / PC (Chrome · Edge) 설치 순서</div>
+        <ol class="list-decimal list-inside space-y-1 text-[11px] font-semibold text-slate-800">
+          <li>브라우저 우측 상단의 <strong>[⋮] 메뉴</strong> (PC는 주소창 우측 설치 아이콘)를 누릅니다.</li>
+          <li><strong>[앱 설치]</strong> 또는 <strong>[홈 화면에 추가] → [설치]</strong>를 선택합니다.</li>
+          <li>설치가 완료되면 주소창 없는 독립 앱으로 동작합니다.</li>
+        </ol>
+      </div>
+    `;
+  }
+
+  body.innerHTML = htmlContent;
+  toggleModal('pwaGuideModal', true);
+}
+
+function showPwaUpdateBanner(worker) {
+  _waitingServiceWorker = worker;
+  const banner = document.getElementById('pwaUpdateBanner');
+  if (banner) banner.classList.remove('hidden');
+}
+
+function applyPwaUpdate() {
+  if (_waitingServiceWorker) {
+    _waitingServiceWorker.postMessage({ type: 'SKIP_WAITING' });
+  } else {
+    window.location.reload();
+  }
+}
+
+function syncNetworkBadgeUI() {
+  const badge = document.getElementById('autoSaveBadge');
+  if (!badge) return;
+  if (navigator.onLine === false) {
+    badge.textContent = '오프라인모드';
+    badge.className = 'px-1.5 py-0.5 rounded bg-amber-400/25 border border-amber-300/60 text-amber-200 text-[9px] font-extrabold leading-none whitespace-nowrap shrink-0';
+  } else {
+    badge.textContent = '자동저장';
+    badge.className = 'px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-300/40 text-emerald-100 text-[9px] font-bold leading-none whitespace-nowrap shrink-0';
+  }
+}
+
+/* 현장 시료채취 중 화면 자동 꺼짐 방지 (Screen Wake Lock API) */
+function syncWakeLockBtnUI(active) {
+  const btn = document.getElementById('wakeLockBtn');
+  if (!btn) return;
+  if (active) {
+    btn.textContent = '☀️켜짐';
+    btn.className = 'px-1.5 py-1 rounded bg-emerald-400 text-slate-950 text-[10px] font-extrabold whitespace-nowrap shadow-sm';
+  } else {
+    btn.textContent = '☀️유지';
+    btn.className = 'px-1.5 py-1 rounded bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold whitespace-nowrap';
+  }
+}
+
+async function requestWakeLockInternal(silent = false) {
+  if (!('wakeLock' in navigator)) {
+    if (!silent) showToast('현재 브라우저에서는 화면 꺼짐 방지 API를 지원하지 않습니다.');
+    return false;
+  }
   try {
-    const logoEl = document.getElementById('ktlHeaderLogo');
-    const logoSrc = logoEl ? logoEl.getAttribute('src') : '';
-    const img = new Image();
-    img.onload = () => {
-      try {
-        const makeIcon = (sz) => {
-          const c = document.createElement('canvas');
-          c.width = sz; c.height = sz;
-          const ctx = c.getContext('2d');
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          const r = sz * 0.18;
-          ctx.moveTo(r, 0); ctx.arcTo(sz, 0, sz, sz, r); ctx.arcTo(sz, sz, 0, sz, r);
-          ctx.arcTo(0, sz, 0, 0, r); ctx.arcTo(0, 0, sz, 0, r); ctx.closePath(); ctx.fill();
-          const drawW = sz * 0.82;
-          const drawH = drawW * (img.naturalHeight / (img.naturalWidth || 1));
-          ctx.drawImage(img, (sz - drawW) / 2, (sz - drawH) / 2, drawW, drawH);
-          return c.toDataURL('image/png');
-        };
-        const icon192 = makeIcon(192);
-        const icon512 = makeIcon(512);
-        const apple = document.createElement('link');
-        apple.rel = 'apple-touch-icon'; apple.href = icon192;
-        document.head.appendChild(apple);
-        const manifest = {
-          name: '먼지시료채취 (반자동식)',
-          short_name: '먼지시료채취 (반자동식)',
-          start_url: '.',
-          display: 'standalone',
-          background_color: '#f1f5f9',
-          theme_color: '#004098',
-          icons: [
-            { src: icon192, sizes: '192x192', type: 'image/png' },
-            { src: icon512, sizes: '512x512', type: 'image/png' }
-          ]
-        };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-        const link = document.createElement('link');
-        link.rel = 'manifest'; link.href = URL.createObjectURL(blob);
-        document.head.appendChild(link);
-      } catch (err) {}
-    };
-    if (logoSrc) img.src = logoSrc;
-  } catch (e) { console.warn('PWA init skip:', e); }
+    _wakeLockSentinel = await navigator.wakeLock.request('screen');
+    syncWakeLockBtnUI(true);
+    _wakeLockSentinel.addEventListener('release', () => {
+      if (!_wakeLockWanted) syncWakeLockBtnUI(false);
+    });
+    if (!silent) showToast('☀️ 화면 꺼짐 방지 ON (시료채취 중 화면이 계속 켜져 있습니다)');
+    return true;
+  } catch (err) {
+    syncWakeLockBtnUI(false);
+    if (!silent) showToast('화면 꺼짐 방지를 활성화할 수 없습니다 (절전모드 해제 후 재시도).');
+    return false;
+  }
+}
+
+async function toggleWakeLock() {
+  if (_wakeLockWanted && _wakeLockSentinel) {
+    _wakeLockWanted = false;
+    try { await _wakeLockSentinel.release(); } catch (e) {}
+    _wakeLockSentinel = null;
+    syncWakeLockBtnUI(false);
+    showToast('화면 꺼짐 방지가 해제되었습니다.');
+  } else {
+    _wakeLockWanted = true;
+    const ok = await requestWakeLockInternal(false);
+    if (!ok) _wakeLockWanted = false;
+  }
+}
+
+/* 홈 화면 아이콘 길게 누르기 단축 메뉴(?step=4, ?step=5) 진입 라우팅 */
+function handlePwaLaunchShortcut() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const stepParam = parseInt(params.get('step'), 10);
+    if (stepParam >= 1 && stepParam <= 5) {
+      goStep(stepParam);
+      params.delete('step');
+      const rem = params.toString();
+      const cleanUrl = window.location.pathname + (rem ? `?${rem}` : '') + window.location.hash;
+      window.history.replaceState({}, document.title, cleanUrl);
+    }
+  } catch (e) {}
+}
+
+function injectKtlPwa() {
+  syncPwaModeUI();
+  syncNetworkBadgeUI();
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    _deferredInstallPrompt = e;
+    syncPwaModeUI();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    _deferredInstallPrompt = null;
+    dismissPwaInstallBanner();
+    syncPwaModeUI();
+    showToast('🎉 전용 앱 설치가 완료되었습니다! 홈 화면에서 실행해 보세요.');
+  });
+
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(display-mode: standalone)');
+    if (mq && typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', syncPwaModeUI);
+    }
+  }
+
+  window.addEventListener('online', () => {
+    syncNetworkBadgeUI();
+    showToast('🌐 온라인 연결 복구 · 공용 DB 실시간 동기화 중');
+  });
+  window.addEventListener('offline', () => {
+    syncNetworkBadgeUI();
+    showToast('📴 오프라인 안전 모드 전환 (계산·자동저장·엑셀 내보내기 정상 작동)');
+  });
+
+  // 백그라운드 복귀 시 화면유지(Wake Lock) 자동 재획득
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && _wakeLockWanted) {
+      requestWakeLockInternal(true);
+    }
+  });
+
+  // HTTPS / GitHub Pages / localhost 환경에서 정식 Service Worker(sw.js) 등록
+  const canRegisterSw = 'serviceWorker' in navigator &&
+    (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+  if (canRegisterSw) {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
+      if (reg.waiting) {
+        showPwaUpdateBanner(reg.waiting);
+      }
+      reg.addEventListener('updatefound', () => {
+        const newWorker = reg.installing;
+        if (!newWorker) return;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed') {
+            if (navigator.serviceWorker.controller) {
+              // 기존 설치 사용자에게 새 버전 원클릭 업데이트 배너 표시
+              showPwaUpdateBanner(newWorker);
+            }
+          }
+        });
+      });
+    }).catch((err) => {
+      console.warn('Service Worker 등록 건너뜀:', err);
+    });
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (_swRefreshing) return;
+      _swRefreshing = true;
+      window.location.reload();
+    });
+  }
 }
 
 /* ==================== 4. 탭 네비게이션 & 모바일 가로 스와이프 연속 이동 ==================== */
@@ -1931,11 +2455,11 @@ function moveLinearStep(dir) {
   }
 
   function isModalOpen() {
-    const m1 = document.getElementById('calAlertModal');
-    const m2 = document.getElementById('exportModal');
-    const m3 = document.getElementById('stackDbModal');
-    const m4 = document.getElementById('versionModal');
-    return (m1 && !m1.classList.contains('hidden')) || (m2 && !m2.classList.contains('hidden')) || (m3 && !m3.classList.contains('hidden')) || (m4 && !m4.classList.contains('hidden'));
+    const ids = ['calAlertModal', 'exportModal', 'stackDbModal', 'versionModal', 'pwaGuideModal'];
+    return ids.some(id => {
+      const el = document.getElementById(id);
+      return el && !el.classList.contains('hidden');
+    });
   }
 
   document.addEventListener('touchstart', (e) => {
@@ -2197,7 +2721,7 @@ async function queryOpenMeteo(lat, lon, label) {
     document.getElementById('queriedPressureText').textContent = `${pHpa.toFixed(1)} hPa (${pMmHg.toFixed(1)} mmHg)`;
     setWeatherStatusBanner(`✓ 조회 위치 : ${label}`, 'ok');
     showToast(`${label} 기온 ${Number(t).toFixed(1)}℃ / 기압 ${pHpa.toFixed(1)} hPa 조회 완료`);
-    onFieldChange();
+    recalcAll();
   } catch (err) {
     setWeatherStatusBanner('⚠️ 기상 서버 연결 실패 (인터넷 연결 확인 또는 수동 기입)', 'warn');
     showToast('기상 API 연결에 실패했습니다. 수동 기입 또는 인터넷 연결을 확인하세요.');
@@ -2277,7 +2801,7 @@ function applyQueriedPressureToPre() {
   state.prePaFromWeather = true;
   syncPrePaBoxStyle();
   recalcAll();
-  showToast(`사전조사 대기압(Pa)에 ${qHpa.toFixed(1)} hPa 적용 완료`);
+  showToast(`사전조사 DGM 대기압(Pa,DGM)에 ${qHpa.toFixed(1)} hPa 적용 완료`);
 }
 
 function syncPrePaBoxStyle() {
@@ -2861,7 +3385,9 @@ function updateStackTargetPreview() {
     const l1 = document.getElementById('lenLaser')?.value || '-';
     const l2 = document.getElementById('lenOuter')?.value || '-';
     const l3 = document.getElementById('lenInner')?.value || '-';
-    mEl.textContent = `${label} (레이저 ${l1} / 외벽 ${l2} / 내벽 ${l3} cm)`;
+    const dh = getPortDeltaHM();
+    const dhTxt = Math.abs(dh) > 0 ? ` · △h ${dh.toFixed(1)}m` : '';
+    mEl.textContent = `${label} (레이저 ${l1} / 외벽 ${l2} / 내벽 ${l3} cm${dhTxt})`;
   }
 }
 
@@ -2923,6 +3449,7 @@ function normalizeStackRecordObj(raw) {
     lenLaser: Number(parseFloat(raw.lenLaser).toFixed(1)),
     lenOuter: Number(parseFloat(raw.lenOuter).toFixed(1)),
     lenInner: Number(parseFloat(raw.lenInner).toFixed(1)),
+    portDeltaH: hasVal(raw.portDeltaH) ? Number(parseFloat(raw.portDeltaH).toFixed(1)) : 0.0,
     savedAt: raw.savedAt || todayStr(),
     updatedAtMs: Number(raw.updatedAtMs) || 0,
     savedBy: String(raw.savedBy || '').trim(),
@@ -3106,6 +3633,7 @@ async function saveStackTraversePreset() {
     lenLaser: Number(parseFloat(laserVal).toFixed(1)),
     lenOuter: Number(parseFloat(outerVal).toFixed(1)),
     lenInner: Number(parseFloat(innerVal).toFixed(1)),
+    portDeltaH: Number(getPortDeltaHM().toFixed(1)),
     savedAt: todayStr(),
     updatedAtMs: Date.now(),
     savedBy: cfg.author || '',
@@ -3201,7 +3729,7 @@ function renderStackDbList() {
             <span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-black whitespace-nowrap shrink-0">${escapeHtmlStr(r.stackNo)}</span>
           </div>
           <div class="text-[10.5px] font-semibold text-slate-600 mt-0.5 truncate">
-            레이저 <strong>${Number(r.lenLaser).toFixed(1)}</strong> · 외벽 <strong>${Number(r.lenOuter).toFixed(1)}</strong> · 내벽 <strong>${Number(r.lenInner).toFixed(1)}</strong> cm <span class="text-red-700 font-bold">(내경 ${d_m}m)</span>
+            레이저 <strong>${Number(r.lenLaser).toFixed(1)}</strong> · 외벽 <strong>${Number(r.lenOuter).toFixed(1)}</strong> · 내벽 <strong>${Number(r.lenInner).toFixed(1)}</strong> cm <span class="text-red-700 font-bold">(내경 ${d_m}m${Math.abs(num(r.portDeltaH, 0)) > 0 ? ` · △h ${Number(r.portDeltaH).toFixed(1)}m` : ''})</span>
           </div>
           ${metaInfo ? `<div class="text-[9.5px] text-slate-400 font-semibold mt-0.5 truncate">${metaInfo}</div>` : ''}
         </div>
@@ -3225,10 +3753,13 @@ function applyStackTraverseRecord(encodedKey) {
   document.getElementById('lenLaser').value = Number(rec.lenLaser).toFixed(1);
   document.getElementById('lenOuter').value = Number(rec.lenOuter).toFixed(1);
   document.getElementById('lenInner').value = Number(rec.lenInner).toFixed(1);
+  const loadedDh = hasVal(rec.portDeltaH) ? Number(rec.portDeltaH).toFixed(1) : '0.0';
+  if (document.getElementById('portDeltaH')) document.getElementById('portDeltaH').value = loadedDh;
+  if (document.getElementById('s2PortDeltaH')) document.getElementById('s2PortDeltaH').value = loadedDh;
 
   updateStackTargetPreview();
   calcTraversePoints();
-  saveSessionAuto();
+  recalcAll();
   closeStackDbModal();
   showToast(`${rec.companyName} (${rec.stackNo}) 공용 측정점 정보를 불러왔습니다.`);
 }
@@ -3483,19 +4014,20 @@ function calcVelocity(cp, tgC, pv, pgMmHg, mw) {
   return r > 0 ? cp * Math.sqrt((2 * 9.81 * pv) / r) : 0;
 }
 
-/* 개별 지점(또는 사전조사) K-Factor 산출 — 엑셀 사전조사!O20 및 RAW DATA!N열 수식과 일치 */
-function calcPointKFactor(dn, dHZero, cp, xwPct, o2, co2, coPpm, tmC, tgC, paHpa, psMmH2O) {
-  if (dn <= 0 || dHZero <= 0 || cp <= 0 || paHpa <= 0) return 0;
+/* 개별 지점(또는 사전조사) K-Factor 산출 — 상부 측정공 대기압(portPaHpa -> Pg)과 하부 DGM 대기압(dgmPaHpa -> Pm) 분리 정합 */
+function calcPointKFactor(dn, dHZero, cp, xwPct, o2, co2, coPpm, tmC, tgC, portPaHpa, dgmPaHpa, psMmH2O) {
+  if (dn <= 0 || dHZero <= 0 || cp <= 0 || portPaHpa <= 0 || dgmPaHpa <= 0) return 0;
   const bws = xwPct / 100.0;
   const coPct = coPpm / 10000.0;
   const n2 = Math.max(0, 100.0 - o2 - co2 - coPct);
   const md = 0.32 * o2 + 0.44 * co2 + 0.28 * (coPct + n2);
   const mw = md * (1.0 - bws) + 18.0 * bws;
   if (mw <= 0) return 0;
-  const paMmHg = paHpa * HPA_TO_MMHG;
-  const pgMmHg = paMmHg + psMmH2O / 13.6;
+  const portPaMmHg = portPaHpa * HPA_TO_MMHG;
+  const dgmPaMmHg  = dgmPaHpa * HPA_TO_MMHG;
+  const pgMmHg = portPaMmHg + psMmH2O / 13.6;
   return 7.45e-5 * Math.pow(dn, 4) * dHZero * Math.pow(cp, 2) * Math.pow(1.0 - bws, 2)
-    * (md / mw) * ((tmC + 273.15) / (tgC + 273.15)) * (pgMmHg / paMmHg);
+    * (md / mw) * ((tmC + 273.15) / (tgC + 273.15)) * (pgMmHg / dgmPaMmHg);
 }
 
 function recalcAll() {
@@ -3505,12 +4037,45 @@ function recalcAll() {
   const dHZero = dHRaw * ((273.0 + refT) / 273.0);
   document.getElementById('deltaHAtZeroBox').textContent = dHZero.toFixed(2);
 
-  // 2) STEP 4-1 입력값 (대기압 prePa는 hPa 단위)
+  // 2) STEP 4-1 입력값 및 상·하부 대기압 분리 산출 (Pa,DGM vs Pa,port)
   const pv = Math.max(0, num(document.getElementById('prePv').value, 0));
   const ps = num(document.getElementById('prePs').value, 0);
   const tg = num(document.getElementById('preTg').value, 0);
-  const paHpa = Math.max(1, normalizeToHpaNum(document.getElementById('prePa').value, 1013.2));
-  const paMmHg = paHpa * HPA_TO_MMHG;
+  const paDgmHpa = Number(Math.max(1, normalizeToHpaNum(document.getElementById('prePa').value, 1013.2)).toFixed(1));
+  const paDgmMmHg = paDgmHpa * HPA_TO_MMHG;
+
+  const deltaHM = getPortDeltaHM();
+  const baroT = getAmbientTempForBaro();
+  let paPortHpa;
+  if (state.portPaManualMode) {
+    const manRaw = document.getElementById('prePortPaManual')?.value;
+    paPortHpa = Number(Math.max(1, normalizeToHpaNum(manRaw, paDgmHpa)).toFixed(1));
+  } else {
+    paPortHpa = calcHydrostaticPortPaHpa(paDgmHpa, deltaHM, baroT.tempC);
+    const manEl = document.getElementById('prePortPaManual');
+    if (manEl && document.activeElement !== manEl) manEl.value = paPortHpa.toFixed(1);
+  }
+  const paPortMmHg = paPortHpa * HPA_TO_MMHG;
+
+  // STEP 4-1 측정공 대기압 & 기온 배지 UI 갱신
+  const portPaTxtEl = document.getElementById('prePortPaText');
+  if (portPaTxtEl) portPaTxtEl.textContent = paPortHpa.toFixed(1);
+  const diffHpa = paPortHpa - paDgmHpa;
+  const diffTagEl = document.getElementById('prePortPaDiffTag');
+  if (diffTagEl) {
+    if (Math.abs(diffHpa) < 0.05) {
+      diffTagEl.textContent = '△P 0.0';
+    } else {
+      diffTagEl.textContent = `△P ${diffHpa > 0 ? '+' : ''}${diffHpa.toFixed(1)}`;
+    }
+  }
+  const tempTagEl = document.getElementById('baroTempUsedTag');
+  if (tempTagEl) {
+    tempTagEl.textContent = state.portPaManualMode
+      ? `실측차 ${diffHpa > 0 ? '+' : ''}${diffHpa.toFixed(1)} hPa`
+      : (baroT.isFallback ? '외기 T=20.0℃(기본)' : `외기 T=${baroT.tempC.toFixed(1)}℃`);
+  }
+
   const tmIn = num(document.getElementById('preTmIn').value, 20);
   const tmOut = num(document.getElementById('preTmOut').value, 20);
   const o2 = num(document.getElementById('preO2').value, 0);
@@ -3530,15 +4095,15 @@ function recalcAll() {
 
   const md = 0.32 * o2 + 0.44 * co2 + 0.28 * (coPct + n2);
   const mw = md * (1 - bws) + 18.0 * bws;
-  const pgMmHg = paMmHg + ps / 13.6;
+  // 굴뚝 배출가스 절대압력(Pg)은 측정공 대기압(Pa,port) 기준, DGM 절대압력(Pm)은 DGM 대기압(Pa,DGM) 기준
+  const pgMmHg = paPortMmHg + ps / 13.6;
   const pgHpa = pgMmHg / HPA_TO_MMHG;
   const tm = (tmIn + tmOut) / 2.0;
   const TgK = 273.0 + tg;
   const TmK = 273.0 + tm;
-  const pmMmHg = paMmHg + dHZero / 13.6;
+  const pmMmHg = paDgmMmHg + dHZero / 13.6;
 
-  // 3) 수학적 반복법(Iteration) Cp(선형 내삽법) 및 유속 Vs
-  //    엑셀 사전조사 P20(1회: 초기 Cp=0.840) -> E9(내삽 Cp) -> Q20(2회 유속) 구조와 정확히 일치하도록 (iterN - 1)회 갱신
+  // 3) 수학적 반복법(Iteration) Cp(선형 내삽법) 및 유속 Vs (Pg = 측정공 절대압력 사용)
   const iterN = Math.max(2, parseInt(document.getElementById('cpIterCount').value, 10) || 2);
   let cp = 0.840;
   let vs = calcVelocity(cp, tg, pv, pgMmHg, mw);
@@ -3547,7 +4112,7 @@ function recalcAll() {
     vs = calcVelocity(cp, tg, pv, pgMmHg, mw);
   }
 
-  // 4) 공정시험기준 노즐산정 수식 (식 3: 606.98 상수, Vr = 0.400 m³) — 엑셀 사전조사!O11(H17 보정본)과 일치
+  // 4) 공정시험기준 노즐산정 수식 (식 3: 분자 P'a는 DGM 대기압, 근호 내 Pg는 측정공 절대압력 — 엑셀 사전조사!O11과 완벽 일치)
   const Vr_L = 400.0;
   const Vr_m3 = Vr_L / 1000.0;
   let dnIdeal = 0;
@@ -3560,22 +4125,22 @@ function recalcAll() {
   // 5) 보유 노즐별 Kf, 예상 △H, 예상 I-Factor 비교 (엑셀 사전조사 O20·E20·S16·Q17·U17 수식과 일치)
   const validNozzles = getValidNozzles();
   const nozzleStats = validNozzles.map(dn => {
-    const kf = calcPointKFactor(dn, dHZero, cp, xw, o2, co2, coPpm, tm, tg, paHpa, ps);
+    const kf = calcPointKFactor(dn, dHZero, cp, xw, o2, co2, coPpm, tm, tg, paPortHpa, paDgmHpa, ps);
     const dH = kf * pv;
     // 등속흡인 100% 유량(DGM 상태 L/min)
     const area_m2 = (3.14 * Math.pow(dn / 1000.0, 2)) / 4.0;
     const q_iso_Lmin = (vs > 0 && pmMmHg > 0)
-      ? (vs * area_m2 * 60.0 * 1000.0 * (1 - bws) * (TmK / TgK) * (pgMmHg / (paMmHg + dH / 13.6)))
+      ? (vs * area_m2 * 60.0 * 1000.0 * (1 - bws) * (TmK / TgK) * (pgMmHg / (paDgmMmHg + dH / 13.6)))
       : 0;
     const time400 = q_iso_Lmin > 0 ? (400.0 / q_iso_Lmin) : 0;
 
-    // 엑셀 사전조사!S16 -> Q17 -> U17 과 동일한 I-Factor 산출
+    // 엑셀 사전조사!S16(U25=DGM) -> Q17 -> U17(분자 U25=DGM, 분모 T25=측정공)과 동일한 I-Factor 산출
     let iFactor = 0;
     if (dn > 0 && vs > 0 && tr > 0 && pgMmHg > 0 && (100.0 - xw) > 0) {
-      const vmStdPre = 0.3592 * dgmY * Vr_L * (paMmHg + dH / 13.6) / TmK;
+      const vmStdPre = 0.3592 * dgmY * Vr_L * (paDgmMmHg + dH / 13.6) / TmK;
       const vicPre = vmStdPre * xw / (100.0 - xw) * (18.0 / 22.4);
       const anCm2 = 3.14 * Math.pow(dn / 10.0, 2) / 4.0;
-      const numer = TgK * (0.00346 * vicPre + (Vr_L * dgmY / 1000.0) * (paMmHg + dH / 13.6) / TmK);
+      const numer = TgK * (0.00346 * vicPre + (Vr_L * dgmY / 1000.0) * (paDgmMmHg + dH / 13.6) / TmK);
       const denom = pgMmHg * tr * vs * anCm2;
       iFactor = denom > 0 ? (numer / denom) * 16670.0 : 0;
     }
@@ -3599,8 +4164,10 @@ function recalcAll() {
   const finalIF = adopted ? adopted.iFactor : 0;
 
   state.calc = {
-    dHAtZero: dHZero, md, mw, pg: pgMmHg, pgHpa, paHpa, paMmHg, tm, cp, vs, dnIdeal,
-    dnAdopted: finalDn, kf: finalKf, dH: finalDH, iFactor: finalIF
+    dHAtZero: dHZero, md, mw, pg: pgMmHg, pgHpa,
+    paHpa: paDgmHpa, paMmHg: paDgmMmHg,
+    paDgmHpa, paDgmMmHg, paPortHpa, paPortMmHg, deltaHM,
+    tm, cp, vs, dnIdeal, dnAdopted: finalDn, kf: finalKf, dH: finalDH, iFactor: finalIF
   };
 
   // UI 업데이트 - STEP 4-1 오리피스 차압 / 산정 노즐(노란색) / 채택 노즐 / I-Factor(빨간색)
@@ -3627,6 +4194,10 @@ function recalcAll() {
   }
 
   // UI 업데이트 - STEP 4-2
+  const resPortEl = document.getElementById('resPaPort');
+  if (resPortEl) resPortEl.textContent = `${paPortHpa.toFixed(1)} hPa (${paPortMmHg.toFixed(1)} mmHg)`;
+  const resDgmEl = document.getElementById('resPaDgm');
+  if (resDgmEl) resDgmEl.textContent = `${paDgmHpa.toFixed(1)} hPa (${paDgmMmHg.toFixed(1)} mmHg)`;
   document.getElementById('resXw').textContent = `${xw.toFixed(2)} %`;
   document.getElementById('resPg').textContent = `${pgHpa.toFixed(1)} hPa (${pgMmHg.toFixed(1)} mmHg)`;
   document.getElementById('resMd').textContent = `${md.toFixed(2)} g/mol`;
@@ -3738,7 +4309,27 @@ function isPointFilled(pt, idx) {
   return hasVal(pt.Vm) && obsOk;
 }
 
-/* 지점 1개의 파생 물리량(Kf, △H, r0, r, Vs) 계산 — 엑셀 RAW DATA 각 행(N, D, P, Q, O열)과 동일 */
+/* 지점별 DGM 대기압(p.Pa)으로부터 측정공 대기압(Pa,port) 결정 (자동환산 모드 vs 실측직접 모드) */
+function resolveRunPointPressuresHpa(p) {
+  const preDgm = state.calc.paDgmHpa || 1013.2;
+  const prePort = state.calc.paPortHpa || preDgm;
+  const paDgmHpa = Number((hasVal(p.Pa) ? normalizeToHpaNum(p.Pa, preDgm) : preDgm).toFixed(1));
+  let paPortHpa;
+  if (state.portPaManualMode) {
+    if (hasVal(p.PaPort)) {
+      paPortHpa = Number(normalizeToHpaNum(p.PaPort, prePort).toFixed(1));
+    } else {
+      // 지점별 별도 측정공 실측값을 비워둔 경우 사전조사 상·하부 실측 기압차를 동일 적용
+      paPortHpa = Number((paDgmHpa + (prePort - preDgm)).toFixed(1));
+    }
+  } else {
+    const baroT = getAmbientTempForBaro();
+    paPortHpa = calcHydrostaticPortPaHpa(paDgmHpa, getPortDeltaHM(), baroT.tempC);
+  }
+  return { paDgmHpa, paPortHpa };
+}
+
+/* 지점 1개의 파생 물리량(Kf, △H, r0, r, Vs) 계산 — 엑셀 RAW DATA 각 행(N, D, P, Q, O열 및 S=측정공, T=DGM)과 100% 정합 */
 function evalSingleRunPointMetrics(p) {
   const dn = state.calc.dnAdopted || 0;
   const dHZero = state.calc.dHAtZero || 0;
@@ -3746,7 +4337,6 @@ function evalSingleRunPointMetrics(p) {
   const xw = state.xw;
   const preO2 = num(document.getElementById('preO2')?.value, 10);
   const preCO2 = num(document.getElementById('preCO2')?.value, 6);
-  const prePaHpa = state.calc.paHpa || 1013.2;
 
   const pv = num(p.Pv, 0);
   const ps = num(p.Ps, 0);
@@ -3755,25 +4345,25 @@ function evalSingleRunPointMetrics(p) {
   const tmOut = hasVal(p.TmOut) ? num(p.TmOut) : tmIn;
   const tm = (tmIn + tmOut) / 2.0;
   const timp = num(p.Timp, 15);
-  const paHpa = hasVal(p.Pa) ? normalizeToHpaNum(p.Pa, prePaHpa) : prePaHpa;
+  const { paDgmHpa, paPortHpa } = resolveRunPointPressuresHpa(p);
   const pvac = num(p.Pvac, 0);
   const o2 = hasVal(p.O2) ? num(p.O2) : preO2;
   const co2 = hasVal(p.CO2) ? num(p.CO2) : preCO2;
   const coPpm = hasVal(p.COppm) ? num(p.COppm) : 0;
 
   const kfPt = (dn > 0 && dHZero > 0)
-    ? calcPointKFactor(dn, dHZero, cp, xw, o2, co2, coPpm, tm, tg, paHpa, ps)
+    ? calcPointKFactor(dn, dHZero, cp, xw, o2, co2, coPpm, tm, tg, paPortHpa, paDgmHpa, ps)
     : (state.calc.kf || 0);
   const dHPt = pv * kfPt;
 
   const coPct = coPpm / 10000.0;
   const n2 = Math.max(0, 100.0 - o2 - co2 - coPct);
   const r0Pt = (1.0 / 22.4 / 100.0) * (((100.0 - xw) / 100.0) * (32.0 * o2 + 44.0 * co2 + 28.0 * coPct + 28.0 * n2) + 18.0 * xw);
-  const pgMmHg = paHpa * HPA_TO_MMHG + ps / 13.6;
+  const pgMmHg = paPortHpa * HPA_TO_MMHG + ps / 13.6;
   const rPt = r0Pt * (273.0 / (273.0 + tg)) * (pgMmHg / 760.0);
   const vsPt = (pv > 0 && rPt > 0) ? (cp * Math.sqrt((2.0 * 9.81 * pv) / rPt)) : 0;
 
-  return { pv, ps, tg, tm, timp, paHpa, pvac, o2, co2, coPpm, kfPt, dHPt, r0Pt, rPt, vsPt };
+  return { pv, ps, tg, tm, timp, paHpa: paDgmHpa, paDgmHpa, paPortHpa, pvac, o2, co2, coPpm, kfPt, dHPt, r0Pt, rPt, vsPt };
 }
 
 function evaluateRunStatus(run) {
@@ -3798,37 +4388,39 @@ function evaluateRunStatus(run) {
     ? Math.max(0, num(run.points[4].Vm) - 0)
     : 0;
 
-  let avgPv = 0, avgPs = 0, avgDH = 0, avgTg = 0, avgTm = 0, avgTimp = 0, avgPa = 0, avgPvac = 0, avgO2 = 0, avgCO2 = 0, avgCO = 0, avgKf = 0;
+  let avgPv = 0, avgPs = 0, avgDH = 0, avgTg = 0, avgTm = 0, avgTimp = 0, avgPa = 0, avgPaPort = 0, avgPvac = 0, avgO2 = 0, avgCO2 = 0, avgCO = 0, avgKf = 0;
   let vmStd = 0, vic = 0, vsAvg = 0, iFactor = 0;
 
   if (samplePts.length > 0) {
     const metrics = samplePts.map(p => evalSingleRunPointMetrics(p));
     const avgOf = fn => metrics.reduce((s, m) => s + fn(m), 0) / metrics.length;
-    avgPv   = avgOf(m => m.pv);
-    avgPs   = avgOf(m => m.ps);
-    avgKf   = avgOf(m => m.kfPt);
-    avgDH   = avgOf(m => m.dHPt);
-    avgTg   = avgOf(m => m.tg);
-    avgTm   = avgOf(m => m.tm);
-    avgTimp = avgOf(m => m.timp);
-    avgPa   = avgOf(m => m.paHpa); // hPa 단위 평균
-    avgPvac = avgOf(m => m.pvac);
-    avgO2   = avgOf(m => m.o2);
-    avgCO2  = avgOf(m => m.co2);
-    avgCO   = avgOf(m => m.coPpm);
-    vsAvg   = avgOf(m => m.vsPt);  // 엑셀 AVERAGE(O7:O11)와 동일하게 지점별 유속의 평균
+    avgPv     = avgOf(m => m.pv);
+    avgPs     = avgOf(m => m.ps);
+    avgKf     = avgOf(m => m.kfPt);
+    avgDH     = avgOf(m => m.dHPt);
+    avgTg     = avgOf(m => m.tg);
+    avgTm     = avgOf(m => m.tm);
+    avgTimp   = avgOf(m => m.timp);
+    avgPa     = avgOf(m => m.paDgmHpa);  // T열: DGM 대기압(hPa) 평균
+    avgPaPort = avgOf(m => m.paPortHpa); // S열: 측정공 대기압(hPa) 평균
+    avgPvac   = avgOf(m => m.pvac);
+    avgO2     = avgOf(m => m.o2);
+    avgCO2    = avgOf(m => m.co2);
+    avgCO     = avgOf(m => m.coPpm);
+    vsAvg     = avgOf(m => m.vsPt);      // 엑셀 AVERAGE(O7:O11)와 동일하게 지점별 유속의 평균
 
-    const avgPaMmHg = avgPa * HPA_TO_MMHG;
-    const pgAvgMmHg = avgPaMmHg + avgPs / 13.6;
+    const avgDgmPaMmHg  = avgPa * HPA_TO_MMHG;
+    const avgPortPaMmHg = avgPaPort * HPA_TO_MMHG;
+    const pgAvgMmHg     = avgPortPaMmHg + avgPs / 13.6;
 
     if (dVm > 0 && dur > 0 && dn > 0 && vsAvg > 0 && pgAvgMmHg > 0 && (100.0 - xw) > 0) {
       // 엑셀 Q4: 0.3592 * Y * O4 * (T_avg*0.750061 + D_avg/13.6) / (273 + H_avg)
-      vmStd = 0.3592 * dgmY * dVm * (avgPaMmHg + avgDH / 13.6) / (273.0 + avgTm);
+      vmStd = 0.3592 * dgmY * dVm * (avgDgmPaMmHg + avgDH / 13.6) / (273.0 + avgTm);
       // 엑셀 U7: Q4 * H4 / (100 - H4) * 18 / 22.4
       vic = vmStd * (xw / (100.0 - xw)) * (18.0 / 22.4);
-      // 엑셀 U10(보정본): (E_avg+273)*(0.00346*U7 + (O4*Y/1000)*((T_avg*0.750061)+D_avg/13.6)/(H_avg+273)) / (((S_avg*0.750061)+C_avg/13.6)*V4*O_avg*3.14*(D4/10)^2/4) * 16670
+      // 엑셀 U10: 분자 T_avg(DGM 대기압), 분모 S_avg(측정공 대기압) 정밀 분리
       const An_cm2 = (3.14 * Math.pow(dn / 10.0, 2)) / 4.0;
-      const numer = (273.0 + avgTg) * (0.00346 * vic + ((dVm * dgmY) / 1000.0) * ((avgPaMmHg + avgDH / 13.6) / (273.0 + avgTm)));
+      const numer = (273.0 + avgTg) * (0.00346 * vic + ((dVm * dgmY) / 1000.0) * ((avgDgmPaMmHg + avgDH / 13.6) / (273.0 + avgTm)));
       const denom = pgAvgMmHg * dur * vsAvg * An_cm2;
       iFactor = denom > 0 ? (numer / denom) * 16670.0 : 0;
     }
@@ -3837,7 +4429,7 @@ function evaluateRunStatus(run) {
   return {
     filledFlags, totalFilled, isComplete, targetTotal, sampleCount: samplePts.length,
     dVm, vmStd, vic, vsAvg, iFactor, avgKf,
-    avgPv, avgPs, avgDH, avgTg, avgTm, avgTimp, avgPa, avgPvac, avgO2, avgCO2, avgCO
+    avgPv, avgPs, avgDH, avgTg, avgTm, avgTimp, avgPa, avgPaPort, avgPvac, avgO2, avgCO2, avgCO
   };
 }
 
@@ -3950,10 +4542,11 @@ function renderStep5() {
   document.getElementById('activePointTitle').innerHTML = `현재 입력 : ${formatPointElapsedText(run.duration, state.activePoint)} (${PT_SUB_HTML[state.activePoint]})`;
   syncCopyPrevBtnUI();
 
+  syncPortPaModeUI();
   const bindMap = [
     ['ptVm', 'Vm'], ['ptPv', 'Pv'], ['ptPs', 'Ps'], ['ptTg', 'Tg'],
     ['ptTmIn', 'TmIn'], ['ptTmOut', 'TmOut'], ['ptTimp', 'Timp'],
-    ['ptPa', 'Pa'], ['ptPvac', 'Pvac'], ['ptO2', 'O2'], ['ptCO2', 'CO2'], ['ptCOppm', 'COppm']
+    ['ptPa', 'Pa'], ['ptPaPortInput', 'PaPort'], ['ptPvac', 'Pvac'], ['ptO2', 'O2'], ['ptCO2', 'CO2'], ['ptCOppm', 'COppm']
   ];
   bindMap.forEach(([elId, key]) => {
     const el = document.getElementById(elId);
@@ -3972,6 +4565,17 @@ function updateActivePointDerived(pt) {
     if (m.kfPt > 0) dH = m.dHPt;
   }
   document.getElementById('ptDeltaHBox').textContent = dH !== null ? dH.toFixed(2) : '-';
+
+  const portBoxEl = document.getElementById('ptPaPortBox');
+  const portInpEl = document.getElementById('ptPaPortInput');
+  if (hasVal(pt.Pa) || hasVal(pt.PaPort)) {
+    const { paPortHpa } = resolveRunPointPressuresHpa(pt);
+    if (portBoxEl) portBoxEl.textContent = paPortHpa.toFixed(1);
+    if (portInpEl) portInpEl.placeholder = paPortHpa.toFixed(1);
+  } else {
+    if (portBoxEl) portBoxEl.textContent = '-';
+    if (portInpEl) portInpEl.placeholder = (state.calc.paPortHpa || 1013.2).toFixed(1);
+  }
 
   const coPct = hasVal(pt.COppm) ? (num(pt.COppm) / 10000.0) : 0;
   document.getElementById('ptCOpctBox').textContent = coPct.toFixed(4);
@@ -3994,7 +4598,10 @@ function renderRunLogTable(run, st) {
     const tmStr = (hasVal(p.TmIn) || hasVal(p.TmOut))
       ? `${hasVal(p.TmIn) ? num(p.TmIn).toFixed(1) : '-'} / ${hasVal(p.TmOut) ? num(p.TmOut).toFixed(1) : '-'}`
       : '-';
-    const paDisp = hasVal(p.Pa) ? normalizeToHpaNum(p.Pa).toFixed(1) : '-';
+    const hasPaAny = hasVal(p.Pa) || hasVal(p.PaPort);
+    const resolvedP = hasPaAny ? resolveRunPointPressuresHpa(p) : null;
+    const paPortDisp = resolvedP ? resolvedP.paPortHpa.toFixed(1) : '-';
+    const paDgmDisp  = hasVal(p.Pa) ? normalizeToHpaNum(p.Pa).toFixed(1) : '-';
     return `
       <tr onclick="selectPointTab(${idx})" class="cursor-pointer ${state.activePoint === idx ? 'bg-blue-50/70 font-bold' : 'bg-white'}">
         <td class="py-1.5 px-2 text-center font-bold text-slate-800">${PT_SUB_HTML[idx]}</td>
@@ -4006,7 +4613,8 @@ function renderRunLogTable(run, st) {
         <td class="py-1.5 px-2">${hasVal(p.Tg) ? num(p.Tg).toFixed(1) : '-'}</td>
         <td class="py-1.5 px-2">${tmStr}</td>
         <td class="py-1.5 px-2">${hasVal(p.Timp) ? num(p.Timp).toFixed(1) : '-'}</td>
-        <td class="py-1.5 px-2">${paDisp}</td>
+        <td class="py-1.5 px-2 text-red-800 font-bold">${paPortDisp}</td>
+        <td class="py-1.5 px-2">${paDgmDisp}</td>
         <td class="py-1.5 px-2">${hasVal(p.Pvac) ? num(p.Pvac).toFixed(1) : '-'}</td>
         <td class="py-1.5 px-2">${hasVal(p.O2) ? num(p.O2).toFixed(2) : '-'}</td>
         <td class="py-1.5 px-2">${hasVal(p.CO2) ? num(p.CO2).toFixed(2) : '-'}</td>
@@ -4027,6 +4635,7 @@ function renderRunLogTable(run, st) {
       <td class="py-1.5 px-2">${hasS ? st.avgTg.toFixed(1) : '-'}</td>
       <td class="py-1.5 px-2">${hasS ? st.avgTm.toFixed(1) : '-'}</td>
       <td class="py-1.5 px-2">${hasS ? st.avgTimp.toFixed(1) : '-'}</td>
+      <td class="py-1.5 px-2">${hasS ? st.avgPaPort.toFixed(1) : '-'}</td>
       <td class="py-1.5 px-2">${hasS ? st.avgPa.toFixed(1) : '-'}</td>
       <td class="py-1.5 px-2">${hasS ? st.avgPvac.toFixed(1) : '-'}</td>
       <td class="py-1.5 px-2">${hasS ? st.avgO2.toFixed(2) : '-'}</td>
@@ -4213,6 +4822,7 @@ function copyPreSurveyToRun() {
   pt.TmOut = document.getElementById('preTmOut').value;
   pt.Timp = pt.Timp || '15.0';
   pt.Pa = normalizeToHpaStr(document.getElementById('prePa').value);
+  pt.PaPort = state.portPaManualMode ? (state.calc.paPortHpa || 1013.2).toFixed(1) : '';
   pt.O2 = document.getElementById('preO2').value;
   pt.CO2 = document.getElementById('preCO2').value;
   pt.COppm = document.getElementById('preCOppm').value;
@@ -4249,8 +4859,8 @@ function copyPrevPointValues() {
     }
     const cur = state.runs[state.activeRun].points[0];
     cur.Vm = '0';
-    ['Pv', 'Ps', 'Tg', 'TmIn', 'TmOut', 'Timp', 'Pa', 'Pvac', 'O2', 'CO2', 'COppm'].forEach(k => {
-      cur[k] = k === 'Pa' ? normalizeToHpaStr(src[k]) : src[k];
+    ['Pv', 'Ps', 'Tg', 'TmIn', 'TmOut', 'Timp', 'Pa', 'PaPort', 'Pvac', 'O2', 'CO2', 'COppm'].forEach(k => {
+      cur[k] = (k === 'Pa' || k === 'PaPort') ? normalizeToHpaStr(src[k] || '') : src[k];
     });
     renderStep5();
     saveSessionAuto();
@@ -4265,8 +4875,8 @@ function copyPrevPointValues() {
   }
   if (!src) { showToast('복사할 이전 지점 데이터가 없습니다.'); return; }
   const cur = pts[state.activePoint];
-  ['Pv', 'Ps', 'Tg', 'TmIn', 'TmOut', 'Timp', 'Pa', 'Pvac', 'O2', 'CO2', 'COppm'].forEach(k => {
-    cur[k] = k === 'Pa' ? normalizeToHpaStr(src[k]) : src[k];
+  ['Pv', 'Ps', 'Tg', 'TmIn', 'TmOut', 'Timp', 'Pa', 'PaPort', 'Pvac', 'O2', 'CO2', 'COppm'].forEach(k => {
+    cur[k] = (k === 'Pa' || k === 'PaPort') ? normalizeToHpaStr(src[k] || '') : src[k];
   });
   renderStep5();
   saveSessionAuto();
@@ -4287,8 +4897,8 @@ const FIELD_IDS = [
   'receiptNo', 'samplerPerson', 'companyName', 'stackNo', 'facilityType', 'facilityCustom', 'sampleDate', 'ambientTemp',
   'samplerName', 'samplerMaker', 'samplerSerial', 'deltaHAtRaw', 'dgmY', 'deltaHRefTemp',
   'samplerCalDate', 'samplerExpDate', 'pitotCalDate', 'cpIterCount',
-  'lenLaser', 'lenOuter', 'lenInner', 'lenProbe', 'manualXwInput',
-  'prePv', 'prePs', 'preTg', 'prePa', 'preTmIn', 'preTmOut', 'preO2', 'preCO2', 'preCOppm', 'preTr'
+  'lenLaser', 'lenOuter', 'lenInner', 'lenProbe', 's2PortDeltaH', 'manualXwInput',
+  'prePv', 'prePs', 'preTg', 'prePa', 'portDeltaH', 'prePortPaManual', 'preTmIn', 'preTmOut', 'preO2', 'preCO2', 'preCOppm', 'preTr'
 ];
 
 function onSamplerPersonChange(el) {
@@ -4342,7 +4952,7 @@ function applySnapshot(snap) {
   if (snap.fields) {
     FIELD_IDS.forEach(id => {
       if (snap.fields[id] !== undefined && document.getElementById(id)) {
-        const rawVal = id === 'prePa' ? normalizeToHpaStr(snap.fields[id]) : snap.fields[id];
+        const rawVal = (id === 'prePa' || id === 'prePortPaManual') ? normalizeToHpaStr(snap.fields[id]) : snap.fields[id];
         document.getElementById(id).value = rawVal;
       }
     });
@@ -4371,6 +4981,14 @@ function applySnapshot(snap) {
       if (qEl) qEl.textContent = `${state.queriedPaHpa.toFixed(1)} hPa (${(state.queriedPaHpa * HPA_TO_MMHG).toFixed(1)} mmHg)`;
     }
     state.prePaFromWeather = !!snap.state.prePaFromWeather;
+    state.portPaManualMode = !!snap.state.portPaManualMode;
+  }
+  // s2PortDeltaH와 portDeltaH 동기화 보장
+  const dhEl4 = document.getElementById('portDeltaH');
+  const dhEl2 = document.getElementById('s2PortDeltaH');
+  if (dhEl4 && dhEl2) {
+    if (hasVal(dhEl4.value)) dhEl2.value = dhEl4.value;
+    else if (hasVal(dhEl2.value)) dhEl4.value = dhEl2.value;
   }
 }
 
@@ -4419,6 +5037,7 @@ function importJsonFile(ev) {
       onFacilityTypeChange();
       syncDeltaHRefTempUI();
       syncPrePaBoxStyle();
+      syncPortPaModeUI();
       renderPitotTable();
       renderNozzleGrid();
       updateCalBadges();
@@ -4493,6 +5112,7 @@ function exportExcelFile() {
     ['플랜지→외벽 길이 (cm)', L_outer.toFixed(1), '프로브 길이 (cm / m)', `${L_probe.toFixed(1)} cm (${(L_probe / 100).toFixed(2)} m)`],
     ['굴뚝 내경 D (m)', D_m.toFixed(3), '굴뚝 단면적 (m²)', area_m2.toFixed(3)],
     ['내벽 두께 (cm)', Math.max(0, L_inner - L_outer).toFixed(1), '반경 구분 측정점 수', coeffs.length],
+    ['측정공 상대 높이차 △h (m)', getPortDeltaHM().toFixed(1), '측정공 대기압 산정방식', state.portPaManualMode ? '실측 직접입력' : '정수역학 기압고도 공식 자동환산'],
     [],
     ['지점', '등면적 계수', '중심으로부터 거리 r (cm)', '중심으로부터 거리 r (m)', '프로브 삽입 길이 (cm)'],
     ...coeffs.map((c, idx) => {
@@ -4527,8 +5147,10 @@ function exportExcelFile() {
     ['동압 (Pv)', document.getElementById('prePv').value, 'mmH2O', '사전조사 입력'],
     ['정압 (Ps)', document.getElementById('prePs').value, 'mmH2O', '사전조사 입력'],
     ['배출가스 온도 (Tg)', document.getElementById('preTg').value, '℃', '사전조사 입력'],
-    ['대기압 (Pa)', document.getElementById('prePa').value, 'hPa', '사전조사 입력'],
-    ['대기압 환산 (Pa)', (normalizeToHpaNum(document.getElementById('prePa').value, 1013.2) * HPA_TO_MMHG).toFixed(2), 'mmHg', '자동 환산'],
+    ['DGM 위치 대기압 (Pa,DGM)', (state.calc.paDgmHpa || 1013.2).toFixed(1), 'hPa', '사전조사 입력'],
+    ['상대 수직 높이차 (△h)', getPortDeltaHM().toFixed(1), 'm', 'h_port − h_DGM'],
+    ['측정공 위치 대기압 (Pa,port)', (state.calc.paPortHpa || 1013.2).toFixed(1), 'hPa', state.portPaManualMode ? '실측 직접입력' : '기압고도 공식 자동환산'],
+    ['측정공 / DGM 대기압 (mmHg)', `${(state.calc.paPortMmHg || 760).toFixed(2)} / ${(state.calc.paDgmMmHg || 760).toFixed(2)}`, 'mmHg', '자동 환산'],
     ['DGM 입구온도 (Tm_in)', document.getElementById('preTmIn').value, '℃', '사전조사 입력'],
     ['DGM 출구온도 (Tm_out)', document.getElementById('preTmOut').value, '℃', '사전조사 입력'],
     ['DGM 평균온도 (Tm)', state.calc.tm.toFixed(1), '℃', '계산 결과'],
@@ -4574,19 +5196,23 @@ function exportExcelFile() {
     const st = statuses[i];
     s4.push([]);
     s4.push([`[${i + 1}회 시료채취 일지]`, `채취시간: ${run.duration}분`, `시작시간: ${run.startTime}`, `종료시간: ${calcEndTime24HHMM(run.startTime, run.duration)} (${calcEndTimeStr(run.startTime, run.duration)})`, `상태: ${st.isComplete ? '시료채취완료' : '미수행'}`]);
-    s4.push(['지점', '경과(분:초)', 'Vm (L)', 'Pv (mmH2O)', 'Ps (mmH2O)', '△H (mmH2O)', 'Tg (℃)', 'Tm_in (℃)', 'Tm_out (℃)', 'T_imp (℃)', 'Pa (hPa)', 'Pa (mmHg)', 'P_vac (mmHg)', 'O2 (%)', 'CO2 (%)', 'CO (ppm)']);
+    s4.push(['지점', '경과(분:초)', 'Vm (L)', 'Pv (mmH2O)', 'Ps (mmH2O)', '△H (mmH2O)', 'Tg (℃)', 'Tm_in (℃)', 'Tm_out (℃)', 'T_imp (℃)', 'Pa,port (hPa)', 'Pa,DGM (hPa)', 'Pa,port (mmHg)', 'Pa,DGM (mmHg)', 'P_vac (mmHg)', 'O2 (%)', 'CO2 (%)', 'CO (ppm)']);
     run.points.forEach((p, idx) => {
       let dH = '';
       if (hasVal(p.Pv)) {
         const m = evalSingleRunPointMetrics(p);
         if (m.kfPt > 0) dH = m.dHPt.toFixed(2);
       }
-      const paHpa = hasVal(p.Pa) ? normalizeToHpaNum(p.Pa).toFixed(1) : '';
-      const paMmHg = hasVal(p.Pa) ? (normalizeToHpaNum(p.Pa) * HPA_TO_MMHG).toFixed(1) : '';
-      s4.push([PT_PLAIN_NAMES[idx], formatPointMMSS(run.duration, idx), idx === 0 ? '0' : p.Vm, p.Pv, p.Ps, dH, p.Tg, p.TmIn, p.TmOut, p.Timp, paHpa, paMmHg, p.Pvac, p.O2, p.CO2, p.COppm]);
+      const hasPa = hasVal(p.Pa) || hasVal(p.PaPort);
+      const rp = hasPa ? resolveRunPointPressuresHpa(p) : null;
+      const paPortHpa = rp ? rp.paPortHpa.toFixed(1) : '';
+      const paDgmHpa  = hasVal(p.Pa) ? normalizeToHpaNum(p.Pa).toFixed(1) : '';
+      const paPortMmHg = rp ? (rp.paPortHpa * HPA_TO_MMHG).toFixed(1) : '';
+      const paDgmMmHg  = hasVal(p.Pa) ? (normalizeToHpaNum(p.Pa) * HPA_TO_MMHG).toFixed(1) : '';
+      s4.push([PT_PLAIN_NAMES[idx], formatPointMMSS(run.duration, idx), idx === 0 ? '0' : p.Vm, p.Pv, p.Ps, dH, p.Tg, p.TmIn, p.TmOut, p.Timp, paPortHpa, paDgmHpa, paPortMmHg, paDgmMmHg, p.Pvac, p.O2, p.CO2, p.COppm]);
     });
     if (st.sampleCount > 0) {
-      s4.push(['평균 / 최종', '-', st.dVm.toFixed(1), st.avgPv.toFixed(2), st.avgPs.toFixed(2), st.avgDH.toFixed(2), st.avgTg.toFixed(1), '-', st.avgTm.toFixed(1), st.avgTimp.toFixed(1), st.avgPa.toFixed(1), (st.avgPa * HPA_TO_MMHG).toFixed(1), st.avgPvac.toFixed(1), st.avgO2.toFixed(2), st.avgCO2.toFixed(2), st.avgCO.toFixed(1)]);
+      s4.push(['평균 / 최종', '-', st.dVm.toFixed(1), st.avgPv.toFixed(2), st.avgPs.toFixed(2), st.avgDH.toFixed(2), st.avgTg.toFixed(1), '-', st.avgTm.toFixed(1), st.avgTimp.toFixed(1), st.avgPaPort.toFixed(1), st.avgPa.toFixed(1), (st.avgPaPort * HPA_TO_MMHG).toFixed(1), (st.avgPa * HPA_TO_MMHG).toFixed(1), st.avgPvac.toFixed(1), st.avgO2.toFixed(2), st.avgCO2.toFixed(2), st.avgCO.toFixed(1)]);
     }
   });
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s4), '4_시료채취RawData');
@@ -4823,14 +5449,17 @@ async function exportTemplateXlsmFile() {
     const lenProbeCm = num(document.getElementById('lenProbe')?.value, 200);
     const lenProbeM  = Number((lenProbeCm / 100.0).toFixed(3));
 
-    // 대기압(hPa) 결정: 앱에서 직접 hPa 단위로 입력받으므로 T20·U20에 확정된 STEP 4-1 대기압(hPa)을 오차 없이 동일 주입
-    // (STEP 4-1 대기압이 비어있을 때만 STEP 1-1 조회기압 hPa 폴백)
+    // 상·하부 대기압(hPa) 분리 결정:
+    // - U20 (건식가스미터위치 대기압): DGM 대기압(Pa,DGM) 주입
+    // - T20 (측정공위치 대기압): 상대 높이차(△h) 정수역학 자동환산값 또는 실측 직접입력값(Pa,port) 주입
     const rawPrePa = document.getElementById('prePa')?.value;
-    const prePaHpa = hasVal(rawPrePa)
+    const dgmPaHpa = hasVal(rawPrePa)
       ? Number(normalizeToHpaNum(rawPrePa, 1013.2).toFixed(1))
       : (Number.isFinite(state.queriedPaHpa) ? Number(state.queriedPaHpa.toFixed(1)) : 1013.2);
-    const portPaHpa = prePaHpa;
-    const dgmPaHpa  = prePaHpa;
+    const baroTForXlsm = getAmbientTempForBaro();
+    const portPaHpa = state.portPaManualMode
+      ? Number(normalizeToHpaNum(document.getElementById('prePortPaManual')?.value, dgmPaHpa).toFixed(1))
+      : calcHydrostaticPortPaHpa(dgmPaHpa, getPortDeltaHM(), baroTForXlsm.tempC);
 
     // 오리피스 계수 △H@: 사전조사!F16 라벨이 '△H@ (20 ℃, 1 atm) : EPA Method 5' 이고 H17 수식이 '=$H$16*(273+20)/273' 이므로
     // 앱에서 제조사 표준상태를 20℃로 두었을 때는 원값 그대로, 0℃ 또는 21.1℃로 두었을 때도 H17(0℃ 환산값)이 정확히 일치하도록 역산 보정값 주입
@@ -5003,6 +5632,11 @@ async function exportTemplateXlsmFile() {
     setPreNumOrBlank('M20', 'preCOppm', 1);
     setCellNumericXml(s10Doc, s10Data, 'T20', portPaHpa);
     setCellNumericXml(s10Doc, s10Data, 'U20', dgmPaHpa);
+    // O20 K-Factor 압력비 보정: 분자 굴뚝 절대압력(Pg)은 측정공 대기압(T20), 분모 미터 대기압(Pm)은 DGM 대기압(U20) 참조
+    setCellFormulaXml(s10Doc, s10Data, 'O20',
+      '7.45*10^-5*S17^4*H17*E9^2*(1-D13/100)^2*(H10*K20/100+H11*L20/100+H12*M20/1000000+H13*N20/100)/((H10*K20/100+H11*L20/100+H12*M20/1000000+H13*N20/100)*(1-D13/100)+18*D13/100)*(I20+273.15)/(F20+273.15)*((T20*0.750061)+D20/13.6)/(U20*0.750061)',
+      423
+    );
 
     setCellNumericXml(s10Doc, s10Data, 'R25', 400.00);
     setPreNumOrBlank('S25', 'preTr', 0);
@@ -5144,23 +5778,23 @@ async function exportTemplateXlsmFile() {
         setPtNum('L', ptData.COppm, 2);
         setPtNum('R', ptData.Pvac, 1);
 
-        // 대기압(S, T열): 앱에서 직접 hPa 단위로 입력받으므로 환산 오차 없이 그대로 기입
-        if (hasVal(ptData.Pa)) {
-          const ptPaHpa = Number(normalizeToHpaNum(ptData.Pa).toFixed(1));
-          setCellNumericXml(s12Doc, s12Data, `S${curR}`, ptPaHpa);
-          setCellNumericXml(s12Doc, s12Data, `T${curR}`, ptPaHpa);
+        // 대기압 분리 주입: S열 = 측정공위치 대기압(Pa,port), T열 = 건식가스미터위치 대기압(Pa,DGM)
+        if (hasVal(ptData.Pa) || hasVal(ptData.PaPort)) {
+          const rp = resolveRunPointPressuresHpa(ptData);
+          setCellNumericXml(s12Doc, s12Data, `S${curR}`, rp.paPortHpa);
+          setCellNumericXml(s12Doc, s12Data, `T${curR}`, hasVal(ptData.Pa) ? rp.paDgmHpa : '');
         } else {
           setCellNumericXml(s12Doc, s12Data, `S${curR}`, '');
           setCellNumericXml(s12Doc, s12Data, `T${curR}`, '');
         }
 
-        // 빨간색 글씨(#FFFF0000) 자동 계산 수식 구현 (공유 수식 대신 명확한 개별 행 수식으로 전 행 완비)
+        // 빨간색 글씨(#FFFF0000) 자동 계산 수식 구현 (N열 K-Factor 압력비: 분자 S열 측정공 대기압 / 분모 T열 DGM 대기압 정밀 분리)
         const dStyle = (k === 0) ? 511 : 284;
         setCellFormulaXml(s12Doc, s12Data, `D${curR}`, `B${curR}*N${curR}`, dStyle);
         setCellFormulaXml(s12Doc, s12Data, `H${curR}`, `AVERAGE(F${curR}:G${curR})`, 283);
         setCellFormulaXml(s12Doc, s12Data, `M${curR}`, `100-J${curR}-K${curR}-(L${curR}/10000)`, 541);
         setCellFormulaXml(s12Doc, s12Data, `N${curR}`,
-          `7.45*10^-5*$D$${hR}^4*$F$${hR}*(273+20)/273*$B$${hR}^2*(1-$H$${hR}/100)^2*(0.32*J${curR}+0.44*K${curR}+0.28*(100-J${curR}-K${curR}))/((0.32*J${curR}+0.44*K${curR}+0.28*(100-J${curR}-K${curR}))*(1-$H$${hR}/100)+18*$H$${hR}/100)*(H${curR}+273.15)/(E${curR}+273.15)*((T${curR}*0.750061)+C${curR}/13.6)/(T${curR}*0.750061)`,
+          `7.45*10^-5*$D$${hR}^4*$F$${hR}*(273+20)/273*$B$${hR}^2*(1-$H$${hR}/100)^2*(0.32*J${curR}+0.44*K${curR}+0.28*(100-J${curR}-K${curR}))/((0.32*J${curR}+0.44*K${curR}+0.28*(100-J${curR}-K${curR}))*(1-$H$${hR}/100)+18*$H$${hR}/100)*(H${curR}+273.15)/(E${curR}+273.15)*((S${curR}*0.750061)+C${curR}/13.6)/(T${curR}*0.750061)`,
           282
         );
         setCellFormulaXml(s12Doc, s12Data, `O${curR}`,
@@ -5620,6 +6254,7 @@ window.addEventListener('DOMContentLoaded', () => {
   onFacilityTypeChange();
   syncDeltaHRefTempUI();
   syncPrePaBoxStyle();
+  syncPortPaModeUI();
   renderPitotTable();
   renderNozzleGrid();
   checkUrlParamsForCloudConfig();
@@ -5630,6 +6265,7 @@ window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('finalXwDisplay').textContent = `${state.xw.toFixed(2)} %`;
   calcTraversePoints();
   recalcAll();
+  handlePwaLaunchShortcut();
   checkStartupCalibrationAlert();
 });
 </script>

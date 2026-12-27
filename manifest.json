@@ -1,0 +1,70 @@
+{
+  "id": "./",
+  "name": "먼지시료채취 (반자동식) - KXD-502",
+  "short_name": "KXD-502 채취",
+  "description": "대기오염공정시험기준 기반 반자동식 먼지시료채취(KXD-502) 현장 계산·기압고도 환산·일지 및 공식 성적서 양식(.xlsm) 내보내기 전용 앱",
+  "lang": "ko-KR",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#004098",
+  "theme_color": "#004098",
+  "categories": [
+    "utilities",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "STEP 4 사전조사결과",
+      "short_name": "사전조사",
+      "description": "기압고도 환산·노즐 산정 및 K-Factor 계산 화면으로 바로 이동",
+      "url": "./index.html?step=4",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "STEP 5 시료채취 일지",
+      "short_name": "시료채취",
+      "description": "1~3회 먼지 시료채취 일지 입력 화면으로 바로 이동",
+      "url": "./index.html?step=5",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
